@@ -1,0 +1,139 @@
+---
+title: "Create your first Foam workspace"
+description: "Set up a Foam workspace using the official foam-template or from an empty folder, and learn how the workspace structure is organized."
+keywords: ["foam", "workspace", "foam-template", "setup", "folder structure", "getting started", "knowledge base"]
+---
+
+A Foam workspace is a folder of markdown files. That's it — no special database, no hidden format. Foam reads the `.md` files in the folder you open in VS Code and builds the knowledge graph from the links inside them. You can start with a pre-configured template or create a bare folder and begin writing immediately.
+
+## Option 1: Use the foam-template (recommended)
+
+The foam-template is a GitHub repository that gives you a working workspace layout, sensible VS Code settings, and all recommended extensions pre-configured. It's the fastest way to start.
+
+<Steps>
+  <Step title="Generate a repository from the template">
+    Go to [github.com/foambubble/foam-template/generate](https://github.com/foambubble/foam-template/generate). You'll need a GitHub account.
+
+    - Give the repository a name (for example, `my-knowledge-base` or `second-brain`).
+    - Set visibility to **Private** if you want to keep your notes to yourself, or **Public** if you want to share them openly.
+    - Click **Create repository**.
+  </Step>
+  <Step title="Clone the repository">
+    Clone the repository to your computer:
+
+    ```bash
+    git clone https://github.com/your-username/your-repo-name.git
+    cd your-repo-name
+    ```
+
+    Or use VS Code's built-in Git integration: press `Ctrl+Shift+P` / `Cmd+Shift+P`, run **Git: Clone**, and paste the repository URL.
+  </Step>
+  <Step title="Open the folder in VS Code">
+    Open VS Code and select **File > Open Folder**, then choose the cloned repository folder.
+
+    VS Code will detect the `.vscode/extensions.json` file and prompt you to install recommended extensions. Click **Install All** to install Foam and all companion extensions in one step.
+  </Step>
+</Steps>
+
+<Note>
+  If you already have the Foam extension installed, clicking **Install All** will still work — it updates any extensions that are out of date and skips the ones that are already current.
+</Note>
+
+## Option 2: Start from scratch
+
+If you prefer to start minimal, you don't need the template at all.
+
+1. Create a new folder on your computer.
+2. Open VS Code and select **File > Open Folder**, then choose the new folder.
+3. Create a file ending in `.md` and start writing.
+
+Foam activates automatically when it detects markdown files. You can add settings and structure later as you develop a workflow.
+
+## Workspace structure
+
+When you use the foam-template, you'll see a folder layout like this:
+
+```
+my-knowledge-base/
+├── .foam/
+│   └── templates/
+│       ├── new-note.md
+│       └── daily-note.md
+├── .vscode/
+│   ├── extensions.json
+│   └── settings.json
+├── inbox.md
+├── readme.md
+└── journal/
+    └── 2025-04-20.md
+```
+
+**`.foam/templates/`** — Foam looks in this directory for note templates. Any `.md` file here becomes available when you run `Foam: Create New Note from Template`. The `daily-note.md` template controls what gets created when you open a daily note.
+
+**`.vscode/settings.json`** — Workspace-level VS Code settings. The foam-template pre-populates this with useful defaults, including where daily notes are stored and how wikilinks are formatted.
+
+**`.vscode/extensions.json`** — Lists the recommended extensions. VS Code reads this file and offers to install them when you open the folder.
+
+## Customizing your settings
+
+Open `.vscode/settings.json` to adjust Foam's behavior for your workflow. Some settings worth reviewing early:
+
+```json
+{
+  "foam.openDailyNote.directory": "journal",
+  "foam.openDailyNote.filenameFormat": "YYYY-MM-DD",
+  "foam.files.exclude": ["**/node_modules/**", "**/archive/**"],
+  "foam.files.newNotePath": "root"
+}
+```
+
+| Setting | Description | Default |
+|---|---|---|
+| `foam.files.exclude` | Glob patterns for files/folders Foam ignores when building the graph | `[]` |
+| `foam.files.newNotePath` | Where new notes are created: `"root"`, `"currentDir"`, or `"sameDirAsCurrentNote"` | `"root"` |
+| `foam.openDailyNote.directory` | Folder for daily notes | `"journal"` |
+| `foam.openDailyNote.filenameFormat` | Filename pattern for daily notes (dayjs format) | `"YYYY-MM-DD"` |
+| `foam.templates.folder` | Location of note templates, relative to workspace root | `".foam/templates"` |
+
+<Tip>
+  You don't need to configure anything to start. Open a `.md` file and begin writing — you can tune settings as questions arise.
+</Tip>
+
+## Organizing your workspace
+
+Foam doesn't enforce any particular organizational scheme. Two approaches are popular in the community:
+
+**PARA method** — Organize around four top-level folders:
+- **Projects** — things with a deadline
+- **Areas** — ongoing responsibilities
+- **Resources** — reference material
+- **Archive** — inactive items
+
+**Zettelkasten** — Atomic notes with timestamp-based filenames (for example, `202504201030-idea.md`) and an index note linking to clusters of related ideas. Every note focuses on a single concept.
+
+Both approaches work well with Foam. The only practical advice: start with a few notes before committing to a structure — let your actual usage inform the organization.
+
+## Syncing and backup
+
+Because your workspace is a folder of plain files, any file sync tool works:
+
+- **Git** — commit and push to a private GitHub repository (the foam-template sets this up automatically)
+- **Cloud storage** — Dropbox, OneDrive, or iCloud Drive will sync the folder continuously
+- **GitDoc extension** — automatically commits every save so your history stays up to date without manual commits
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Note-taking basics" icon="pencil" href="/getting-started/note-taking-basics">
+    Write your first notes, create wikilinks, and learn the keyboard shortcuts
+  </Card>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Understand how Foam's linking system connects your notes
+  </Card>
+  <Card title="Graph visualization" icon="diagram-project" href="/features/graph-visualization">
+    Visualize how your notes relate to each other
+  </Card>
+  <Card title="Templates" icon="file-lines" href="/features/templates">
+    Create reusable note structures for consistent note-taking
+  </Card>
+</CardGroup>

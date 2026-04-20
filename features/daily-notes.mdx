@@ -1,0 +1,114 @@
+---
+title: "Daily notes: build a journaling habit in VS Code"
+description: "Create and open a dated note for any day with a single keystroke, use date snippets to navigate your journal, and auto-open on VS Code startup."
+keywords: ["daily notes", "journaling", "date snippets", "daily journal", "Alt+D", "foam open daily note", "daily note template"]
+---
+
+Daily notes give every day its own dedicated file. Press `Alt+D` to open today's note — Foam creates it if it doesn't exist yet — or use date snippets to jump to any relative date without leaving your current note.
+
+## Creating daily notes
+
+Three ways to open or create today's daily note:
+
+<Tabs>
+  <Tab title="Keyboard shortcut">
+    Press `Alt+D` from anywhere in VS Code. Foam opens today's note (creating it if needed).
+  </Tab>
+  <Tab title="Command palette">
+    Press `Ctrl+Shift+P` (or `Cmd+Shift+P`), type **Foam: Open Daily Note**, and press `Enter`.
+  </Tab>
+  <Tab title="Date snippet">
+    Type `/today` in any note and press `Tab`. Foam inserts a wikilink to today's daily note.
+  </Tab>
+</Tabs>
+
+By default, daily notes are created as `yyyy-mm-dd.md` files inside a `journals/` folder at the root of your workspace.
+
+## Date snippets
+
+Date snippets let you insert wikilinks to any relative date without stopping to look up the exact filename. Type a snippet and press `Tab` to expand it:
+
+| Snippet | Date |
+|---|---|
+| `/today` | Today |
+| `/tomorrow` | Tomorrow |
+| `/yesterday` | Yesterday |
+| `/monday` | Next Monday |
+| `/+1d` | Tomorrow |
+| `/-3d` | Three days ago |
+| `/+1w` | One week from today |
+| `/-1m` | One month ago |
+| `/+1y` | One year from today |
+
+Each snippet expands to a wikilink pointing to the daily note for that date. If that note doesn't exist yet, it becomes a placeholder link you can click to create it.
+
+## Auto-open on startup
+
+To automatically open today's daily note when VS Code starts, add this to your `.vscode/settings.json`:
+
+```json
+{
+  "foam.openDailyNote.onStartup": true
+}
+```
+
+<Tip>
+  Combine auto-open with a daily note template (see below) to start each day with a consistent structure already filled in.
+</Tip>
+
+## Daily note template
+
+Create `.foam/templates/daily-note.md` to control what a new daily note looks like. Foam uses this template whenever it creates a daily note, including when you use date snippets like `/tomorrow`.
+
+```markdown
+---
+type: daily-note
+---
+
+# $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE
+
+## Tasks
+
+- [ ]
+
+## Notes
+
+```
+
+Use `$FOAM_DATE_*` variables (not VS Code's built-in `$CURRENT_*` variables) so that relative date snippets like `/tomorrow` populate with the correct date rather than today's.
+
+### Organizing daily notes by year and month
+
+Use `FOAM_DATE_*` variables in the template's `filepath` metadata to file notes into dated subdirectories automatically:
+
+```markdown
+---
+type: daily-note
+foam_template:
+  description: Daily Note
+  filepath: '/journal/$FOAM_DATE_YEAR/$FOAM_DATE_MONTH-$FOAM_DATE_MONTH_NAME_SHORT/$FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE-daily-note.md'
+---
+
+# $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE Daily Notes
+```
+
+For example, a note created on November 15, 2024 would be saved at `journal/2024/11-Nov/2024-11-15-daily-note.md`.
+
+<Note>
+  Foam looks for a JavaScript template first (`.foam/templates/daily-note.js`), then falls back to the Markdown template (`.foam/templates/daily-note.md`). See [templates](/features/templates) for details on JavaScript templates.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Templates" icon="file-lines" href="/features/templates">
+    Customize daily note structure with Markdown or JavaScript templates.
+  </Card>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Link your daily notes to permanent notes to build your knowledge base.
+  </Card>
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Tag daily notes by project or theme to make them searchable over time.
+  </Card>
+  <Card title="Graph visualization" icon="share-nodes" href="/features/graph-visualization">
+    See how your daily notes connect to the rest of your knowledge base.
+  </Card>
+</CardGroup>

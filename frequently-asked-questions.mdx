@@ -1,0 +1,214 @@
+---
+title: "Frequently asked questions about Foam"
+description: "Answers to common questions about setting up Foam, enabling links and graphs, syncing notes, using multiple workspaces, and comparing Foam with Obsidian."
+keywords: ["foam faq", "foam questions", "foam help", "foam troubleshooting"]
+---
+
+If you're having trouble getting Foam working, looking for guidance on a specific feature, or trying to understand how Foam compares to other tools, you'll find answers to the most common questions below.
+
+<AccordionGroup>
+
+  <Accordion title="Links, graphs, and backlinks don't work — how do I enable them?">
+
+This is usually caused by one of two things: missing extensions or VS Code needing a reload after installation.
+
+<Steps>
+  <Step title="Check that required extensions are installed">
+    Open the Extensions panel (`Ctrl+Shift+X`) and verify that the following extensions are installed and enabled:
+
+    - **Foam for VS Code** (`foam.foam-vscode`)
+    - **Markdown All in One** (`yzhang.markdown-all-in-one`)
+    - **Prettier** (`esbenp.prettier-vscode`)
+
+    If you created your workspace from the [foam-template](https://github.com/foambubble/foam-template), VS Code will have prompted you to install these automatically. If you skipped that prompt, install them now.
+  </Step>
+  <Step title="Reload VS Code">
+    After installing or enabling extensions, reload the window to ensure all changes take effect. Open the command palette (`Ctrl+Shift+P`), type `reload`, and run **Developer: Reload Window**.
+  </Step>
+  <Step title="Check your link formatting">
+    Foam resolves wikilinks written as `[[note-name]]`. Make sure there are no extra spaces inside the brackets and that the note name matches an existing file (Foam is case-insensitive but the file must exist).
+  </Step>
+  <Step title="Run the janitor">
+    Open the command palette (`Ctrl+Shift+P`) and run **Foam: Run Janitor**. This regenerates the link reference definitions at the bottom of each note, which are needed for standard markdown preview compatibility.
+  </Step>
+</Steps>
+
+  </Accordion>
+
+  <Accordion title="How do I disable Foam for specific workspaces?">
+
+Any VS Code extension is enabled globally by default. To disable Foam for a specific workspace — or to disable it globally and enable it only for selected workspaces — follow VS Code's standard extension management process:
+
+<Steps>
+  <Step title="Open the Extensions panel">
+    Press `Ctrl+Shift+X` to open the Extensions panel and find the **Foam for VS Code** extension.
+  </Step>
+  <Step title="Disable for the current workspace">
+    Click the gear icon next to the extension, then select **Disable (Workspace)**. This disables Foam only for the current folder and leaves it enabled everywhere else.
+  </Step>
+  <Step title="Disable globally and re-enable per workspace">
+    To flip the default, click the gear icon and select **Disable**. Then open each workspace where you want Foam active, go back to the Extensions panel, find Foam, and select **Enable (Workspace)**.
+  </Step>
+</Steps>
+
+See the [VS Code extension marketplace documentation](https://code.visualstudio.com/docs/editor/extension-marketplace#_manage-extensions) for more details on managing extension scopes.
+
+  </Accordion>
+
+  <Accordion title="How do I publish the graph view to GitHub Pages or Vercel?">
+
+The graph view in VS Code is part of the Foam extension and doesn't publish as part of a standard static site build. To get a graph view on your published site, use a community template that includes one:
+
+- **[foam-gatsby-template](https://github.com/mathieudutour/foam-gatsby-template)** by Mathieu Dutour — Gatsby-based site with interactive graph view
+- **[foam-template-gatsby-kb](https://github.com/hikerpig/foam-template-gatsby-kb)** by hikerpig — Gatsby-based knowledge base with graph visualization
+
+Both templates are designed to work with the standard Foam note structure and deploy to GitHub Pages or Vercel. Follow the README in each repository to get started.
+
+<Note>
+  The official Foam templates ([foam-template](https://github.com/foambubble/foam-template)) publish to GitHub Pages as a standard Jekyll site without a graph view. The community Gatsby templates add the graph view but require more setup.
+</Note>
+
+  </Accordion>
+
+  <Accordion title="How do I use Foam with multiple vaults or workspaces?">
+
+Foam operates on the VS Code workspace level — it indexes all markdown files in the open workspace folder (and any folders you add to a multi-root workspace). Here are the main patterns:
+
+**Single folder per knowledge base:** Keep each set of notes in its own folder and open them as separate VS Code workspaces. Wikilinks resolve only within the open workspace.
+
+**Multi-root workspaces:** VS Code supports opening multiple folders in a single workspace via **File → Add Folder to Workspace**. Foam indexes all folders, so wikilinks can resolve across them. Save the workspace as a `.code-workspace` file to reopen all folders at once.
+
+**Separate VS Code windows:** If you prefer complete isolation, open each notes folder in a separate VS Code window. Run `code /path/to/notes-folder` from the terminal to open a folder in a new window.
+
+<Tip>
+  The [Project Manager](https://marketplace.visualstudio.com/items?itemName=alefragnani.project-manager) extension makes it easy to switch between multiple Foam workspaces from the VS Code sidebar.
+</Tip>
+
+  </Accordion>
+
+  <Accordion title="What is the difference between Foam and Obsidian?">
+
+Both Foam and Obsidian are local-first, markdown-based knowledge management tools that support wikilinks and graph visualization. The key differences are:
+
+| | Foam | Obsidian |
+|---|---|---|
+| **Editor** | VS Code extension | Standalone app |
+| **Cost** | Free and open source | Free core; paid sync and publishing |
+| **Storage** | Local files + Git | Local files (Obsidian Sync optional) |
+| **Plugin ecosystem** | VS Code extensions | Dedicated Obsidian plugin ecosystem |
+| **Block references** | Not supported | Supported |
+| **Mobile** | Via GitJournal or Codespaces | Native iOS and Android apps |
+| **Publishing** | Via GitHub Pages, Vercel, etc. | Obsidian Publish (paid) |
+
+Foam is a better fit if you already use VS Code and want tight integration with Git and your development environment. Obsidian is a better fit if you want a more polished standalone app, a larger plugin ecosystem, or native mobile apps.
+
+  </Accordion>
+
+  <Accordion title="Can I use Foam on mobile?">
+
+Foam doesn't have a native mobile app. The two best options for taking notes on a mobile device are:
+
+**GitJournal** is an open-source app for iOS and Android that syncs with a GitHub repository. It supports wikilinks and backlinks, making it the closest mobile equivalent to the Foam desktop experience. See the [mobile notes workflow](/recipes/workflows#taking-notes-from-mobile) for setup instructions.
+
+**GitHub Codespaces** runs a full VS Code environment in the browser. You get all Foam features on any device with a modern web browser, but it's not a native app experience and usage is billed after a free monthly allowance.
+
+  </Accordion>
+
+  <Accordion title="How do I sync my notes across devices?">
+
+Foam notes are plain markdown files, so any file sync or version control system works. The recommended approach is Git:
+
+<Steps>
+  <Step title="Push your workspace to GitHub">
+    Initialize a Git repository in your notes folder, commit your files, and push to a GitHub repository:
+
+    ```bash
+    git init
+    git add .
+    git commit -m "Initial commit"
+    git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+    git push -u origin main
+    ```
+  </Step>
+  <Step title="Enable automatic syncing (optional)">
+    Install the [GitDoc](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc) extension and run **GitDoc: Enable** from the command palette. GitDoc commits and pushes every time you save a file, so your notes are always up to date on GitHub without manual commits.
+  </Step>
+  <Step title="Pull on other devices">
+    On other computers, clone the repository and open it in VS Code with the Foam extension installed. Run `git pull` to get the latest notes.
+  </Step>
+</Steps>
+
+Alternatively, you can use Dropbox, iCloud, or another file sync service to sync the notes folder. These work fine with Foam but don't give you version history or change tracking.
+
+  </Accordion>
+
+  <Accordion title="How do I create and use note templates?">
+
+Foam supports templates stored in the `.foam/templates/` folder of your workspace. Templates can contain static text, frontmatter, and special variables that Foam replaces when creating a note.
+
+<Steps>
+  <Step title="Create the templates folder">
+    Create a folder named `.foam/templates/` in your workspace root if it doesn't already exist.
+  </Step>
+  <Step title="Create a template file">
+    Create a `.md` file in `.foam/templates/`. For example, `.foam/templates/meeting-note.md`:
+
+    ```markdown
+    ---
+    date: $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE
+    type: meeting
+    ---
+
+    # $FOAM_TITLE
+
+    ## Attendees
+
+    ## Agenda
+
+    ## Action items
+    ```
+  </Step>
+  <Step title="Use the template">
+    Open the command palette (`Ctrl+Shift+P`) and run **Foam: Create New Note From Template**. Select your template, enter a note name, and Foam creates the new note with the template content and substituted variables.
+  </Step>
+</Steps>
+
+Available template variables include `$FOAM_TITLE`, `$FOAM_DATE_YEAR`, `$FOAM_DATE_MONTH`, `$FOAM_DATE_DATE`, and `$FOAM_DATE_NOW`. See the [templates documentation](/features/templates) for the full list.
+
+  </Accordion>
+
+  <Accordion title="Why are some notes shown as orphans?">
+
+An orphan note is a note that no other note links to. Foam identifies orphans because unlinked notes are harder to rediscover — they're not reachable by following links from your other notes.
+
+To see your orphan notes, open the command palette (`Ctrl+Shift+P`) and run **Foam: Show Orphans**, or look for nodes with no connections in the graph view.
+
+Orphans aren't necessarily a problem — some notes are meant to stand alone — but reviewing them periodically is a good way to find notes that should be linked into your knowledge graph. Add a `[[wikilink]]` to any orphan from a relevant note to connect it.
+
+  </Accordion>
+
+  <Accordion title="How do I add images to my notes?">
+
+The recommended way to add images in Foam is to paste them directly into VS Code:
+
+<Steps>
+  <Step title="Copy an image to your clipboard">
+    Take a screenshot, copy an image from a web page, or copy an image file.
+  </Step>
+  <Step title="Paste into your note">
+    With a Foam note open in VS Code, press `Ctrl+V`. Foam saves the image to an `assets/images/` folder (or a path you configure) and inserts a markdown image reference at your cursor:
+
+    ```markdown
+    ![](../assets/images/paste-2024-01-15.png)
+    ```
+  </Step>
+  <Step title="Add alt text">
+    Replace the empty `![]` with a descriptive label for the image: `![Diagram showing note connections]`.
+  </Step>
+</Steps>
+
+You can also drag and drop image files from your file system directly into an open note in VS Code.
+
+  </Accordion>
+
+</AccordionGroup>

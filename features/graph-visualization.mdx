@@ -1,0 +1,180 @@
+---
+title: "Graph visualization: see your knowledge as a network"
+description: "Visualize all notes and their connections as an interactive force graph, with color groups, named views, and one-click navigation to any note."
+keywords: ["graph", "visualization", "network", "knowledge graph", "graph view", "connections", "named views"]
+---
+
+The graph view transforms your notes into an interactive visual network. Each note is a node; each wikilink between notes is an edge. Nodes grow larger as they accumulate more connections, so the most-linked notes stand out immediately.
+
+## Opening the graph
+
+Run **Foam: Show Graph** from the command palette to open the graph in a side panel.
+
+<Steps>
+  <Step title="Open the command palette">
+    Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on Mac).
+  </Step>
+  <Step title="Run the command">
+    Type `Foam: Show Graph` and press `Enter`.
+  </Step>
+</Steps>
+
+To open the graph with a keyboard shortcut, go to **File > Preferences > Keyboard Shortcuts**, search for `Foam: Show Graph`, and assign your preferred key combination.
+
+To open the graph automatically every time VS Code starts, add this to your workspace settings:
+
+```json
+"foam.graph.onStartup": true
+```
+
+## Navigating the graph
+
+Once the graph is open, you can explore your notes visually:
+
+- **Hover** over a node to highlight it and its direct connections.
+- **Click** a node to select it. Hold `Shift` to select multiple nodes.
+- **Ctrl+click** (or `Cmd+click`) a node to open that note in the editor.
+- The graph **automatically centers** on the note you're currently editing, so you always see its connections.
+
+### Preview mode
+
+By default, `Ctrl+click` opens the source Markdown file. To open the rendered preview instead, enable the `foam.graph.navigateToPreview` setting:
+
+```json
+"foam.graph.navigateToPreview": true
+```
+
+This gives you a two-panel layout — graph on one side, rendered preview on the other. Non-Markdown files (attachments, images) always open in the editor regardless of this setting.
+
+## Groups panel
+
+The **Groups** panel in the top-right of the graph controls what's visible and how nodes are colored. It has three sections.
+
+### Color by
+
+Sets the default coloring strategy for all nodes:
+
+| Option | Behavior |
+|---|---|
+| `None` | Each node type gets its own default color |
+| `Type` | Colors nodes by the `type` frontmatter property |
+| `Directory` | Colors nodes by the directory the file lives in |
+
+### Built-in types
+
+Checkboxes and color dots for `tag`, `attachment`, `image`, and `placeholder` nodes. Uncheck a type to hide those nodes from the graph. Click the colored dot to change the color.
+
+### Custom groups
+
+Rules you define to color (and optionally hide) a subset of notes. Click **+ Add group** to create one.
+
+A group matches notes by one of these properties:
+
+| Property | Match type | Example |
+|---|---|---|
+| `type` | Exact match | `project` |
+| `path` | Substring match | `journal` |
+| `tag` | Exact match | `daily` |
+| `title` | Substring match | `Meeting` |
+| Any frontmatter key | Exact match | `status: active` |
+
+Use `/regex/` syntax for pattern matching — for example, `/^2024/` matches paths starting with `2024`.
+
+Groups layer on top of the default coloring: the last matching group wins. Unchecking a group hides notes that belong only to that group.
+
+## Named views
+
+Define pre-configured graph views in `foam.graph.views`. Each view captures a full graph configuration — color scheme, visible node types, and custom groups — that you can switch to with a keybinding.
+
+A view named **`"Default"`** is applied automatically whenever the graph opens.
+
+```json
+"foam.graph.views": [
+  {
+    "name": "Default",
+    "colorBy": "directory",
+    "show": {
+      "tag": { "enabled": false },
+      "placeholder": { "enabled": false }
+    }
+  },
+  {
+    "name": "Journal",
+    "colorBy": "directory",
+    "show": {
+      "tag": { "enabled": false },
+      "placeholder": { "enabled": false }
+    },
+    "groups": [
+      {
+        "id": "journal",
+        "label": "path=journal",
+        "color": "#6bcb77",
+        "enabled": true,
+        "match": { "property": "path", "value": "journal" }
+      }
+    ]
+  }
+]
+```
+
+Open a named view with a keybinding in your `keybindings.json`:
+
+```json
+{
+  "key": "ctrl+shift+j",
+  "command": "foam-vscode.show-graph",
+  "args": { "view": "Journal" }
+}
+```
+
+You can also pass a configuration inline, without defining a named view:
+
+```json
+{
+  "key": "ctrl+shift+g",
+  "command": "foam-vscode.show-graph",
+  "args": {
+    "config": {
+      "colorBy": "type",
+      "show": { "placeholder": { "enabled": false } }
+    }
+  }
+}
+```
+
+When both `view` and `config` are provided, `config` is merged on top of the named view's settings.
+
+### View config fields
+
+| Field | Description |
+|---|---|
+| `name` | Display name shown in the panel title. Use `"Default"` to apply on open. |
+| `colorBy` | `"none"`, `"directory"`, or `"type"` |
+| `groups` | Array of custom group rules |
+| `show` | Per-type config: `{ "tag": { "enabled": true, "color": "#ff0000" } }` |
+| `background` | Background color override |
+| `fontSize` | Font size override |
+| `fontFamily` | Font family override |
+| `lineColor` | Edge color override |
+
+All fields are optional.
+
+<Note>
+  The older `foam.graph.style` setting still works but is deprecated. Define a `"Default"` named view in `foam.graph.views` to replace it.
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Create the connections that the graph visualizes.
+  </Card>
+  <Card title="Backlinks" icon="arrow-left" href="/features/backlinks">
+    Explore connections through the Connections panel.
+  </Card>
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Tags appear as nodes in the graph with customizable colors.
+  </Card>
+  <Card title="Daily notes" icon="calendar" href="/features/daily-notes">
+    Use the graph to see how your journal connects to your knowledge base.
+  </Card>
+</CardGroup>

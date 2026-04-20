@@ -1,0 +1,126 @@
+---
+title: "Tags: flexible categorization for your notes"
+description: "Categorize notes with inline #hashtags or front matter tag lists, build hierarchies with / separators, and browse everything in the Tag Explorer panel."
+keywords: ["tags", "hashtags", "front matter", "hierarchical tags", "tag explorer", "categorization", "tag search"]
+---
+
+Tags give you a lightweight way to categorize notes that cuts across your folder structure. Use inline `#hashtags` anywhere in a note's body, or define them in YAML front matter — both approaches work the same way in Foam.
+
+## Creating tags
+
+### Inline tags
+
+Add a `#hashtag` directly in your note's content:
+
+```markdown
+# Machine learning fundamentals
+
+This covers basic algorithms and applications.
+
+#machine-learning #data-science #algorithms #beginner
+```
+
+### Front matter tags
+
+Define tags in the YAML front matter block at the top of a note:
+
+```markdown
+---
+tags: [machine-learning, data-science, algorithms, beginner]
+---
+```
+
+Both inline and front matter tags are equivalent — use whichever fits your writing style. Many people combine both: front matter for stable categorical tags, inline tags for contextual ones.
+
+### Hierarchical tags
+
+Build tag hierarchies using `/` as a separator. Foam treats each segment as a level in the hierarchy:
+
+```markdown
+#programming/languages/python
+#programming/frameworks/react
+#work/projects/website-redesign
+#personal/health/exercise
+```
+
+A note tagged with `#programming/languages/python` is also implicitly part of `#programming/languages` and `#programming`, so filtering by the parent tag surfaces all child tags too.
+
+## Autocompletion
+
+Type `#` in a note body to see autocomplete suggestions from your existing tags. In front matter, press `Ctrl+Space` inside the `tags` array to trigger tag suggestions.
+
+## Tag Explorer
+
+The **Tag Explorer** panel in the VS Code sidebar shows all tags across your workspace in a browsable tree.
+
+From the Tag Explorer you can:
+
+- Browse the full hierarchical tag structure
+- Filter the tag list by name
+- Click any tag to see all notes with that tag
+- View the usage count next to each tag
+- Search for a tag (click the search icon or run **Foam: Search Tag** from the command palette)
+
+Tags also appear as nodes in the [graph view](/features/graph-visualization) with customizable colors.
+
+## Tag search
+
+To find every note that uses a specific tag:
+
+<Tabs>
+  <Tab title="Command palette">
+    Open the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`), type **Foam: Search Tag**, and enter the tag name. Results appear in VS Code's Search panel.
+  </Tab>
+  <Tab title="Tag Explorer">
+    Click the search icon next to any tag in the **Tag Explorer** panel. Foam opens the Search panel pre-filled with that tag.
+  </Tab>
+</Tabs>
+
+<Note>
+  The tag search uses VS Code's built-in search, which is regular-expression based. Results are best-effort — occasional false positives may appear for tags whose names overlap with regular text.
+</Note>
+
+## Custom tag styling
+
+Customize how tags appear in the Markdown preview by targeting the `.foam-tag` CSS class.
+
+<Steps>
+  <Step title="Create the CSS file">
+    Create `.foam/css/custom-tag-style.css` in your workspace:
+
+    ```css
+    .foam-tag {
+      color: #ffffff;
+      background-color: #4a90d9;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+    ```
+  </Step>
+  <Step title="Register the stylesheet">
+    Add the stylesheet path to `.vscode/settings.json`:
+
+    ```json
+    {
+      "markdown.styles": [".foam/css/custom-tag-style.css"]
+    }
+    ```
+  </Step>
+</Steps>
+
+The styles apply to the Markdown preview panel inside VS Code.
+
+<CardGroup cols={2}>
+  <Card title="Backlinks" icon="arrow-left" href="/features/backlinks">
+    Use backlinks as an alternative to tags for connecting related notes.
+  </Card>
+  <Card title="Graph visualization" icon="share-nodes" href="/features/graph-visualization">
+    Tags appear as nodes in the graph — color and filter them with custom groups.
+  </Card>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Combine tags with wikilinks for richer note organization.
+  </Card>
+  <Card title="Daily notes" icon="calendar" href="/features/daily-notes">
+    Tag daily notes by project or mood to make them searchable over time.
+  </Card>
+</CardGroup>

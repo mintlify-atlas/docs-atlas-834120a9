@@ -1,0 +1,50 @@
+---
+title: "Recipes: Foam workflows for common use cases"
+description: "Community-contributed guides for getting the most out of Foam — from web clipping and diagrams to publishing, syncing, and mobile note-taking."
+keywords: ["foam recipes", "workflows", "tips", "community guides"]
+---
+
+Recipes are community-contributed guides, tips, and strategies for getting more out of Foam. Each recipe focuses on a specific use case — capturing information from the web, collaborating with teammates, syncing notes automatically, or taking notes on a mobile device. Browse the categories below to find what fits your workflow, or contribute your own.
+
+<CardGroup cols={2}>
+  <Card title="Migrate to Foam" icon="arrow-right-to-bracket" href="/recipes/migrating-to-foam">
+    Move your existing notes from Obsidian, Roam Research, or OneNote into Foam
+  </Card>
+  <Card title="Workflows" icon="arrows-spin" href="/recipes/workflows">
+    Daily journaling, Zettelkasten research, Git syncing, diagrams, and more
+  </Card>
+  <Card title="Publishing" icon="globe" href="/publishing/overview">
+    Publish your Foam notes to GitHub Pages, Vercel, Netlify, and more
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/frequently-asked-questions">
+    Answers to common questions about links, graphs, mobile, and workspaces
+  </Card>
+</CardGroup>
+
+## Take smart notes
+
+The Zettelkasten method works well with Foam: create atomic notes, link them with `[[wikilinks]]`, and let backlinks surface unexpected connections over time. The [web clipper recipe](/recipes/workflows#web-clipping) lets you save web content as markdown directly into your workspace so it becomes part of your graph.
+
+## Version control and syncing
+
+Because Foam stores notes as plain `.md` files, Git is your backup and sync layer. The [automatic Git syncing recipe](/recipes/workflows#automatic-git-syncing) uses the GitDoc extension to commit and push every time you save, so your notes are always backed up without manual commits.
+
+## Diagrams and rich content
+
+Foam supports Mermaid diagrams inline in markdown and integrates with Draw.io for more complex visuals. Both render in the VS Code preview and in published sites. See the [diagrams workflow](/recipes/workflows#adding-diagrams) for setup instructions.
+
+## Collaborate in real time
+
+VS Code Live Share lets you and collaborators edit the same Foam workspace simultaneously. See [real-time collaboration](/recipes/workflows#real-time-collaboration) for a walkthrough.
+
+## Notes on mobile
+
+Foam doesn't have a native mobile app, but [GitJournal](https://gitjournal.io/) and GitHub Codespaces are both solid options for editing your notes on the go. The [mobile notes recipe](/recipes/workflows#taking-notes-from-mobile) covers pros, cons, and setup for each.
+
+## Contribute a recipe
+
+Have a workflow that isn't covered here? Recipes are a great first contribution. Read the [contribution guide](https://github.com/foambubble/foam/blob/master/docs/dev/contribution-guide.md) and open a pull request on GitHub — the Foam community welcomes new guides of any length.
+
+<Tip>
+  You don't need to write a full guide to contribute. Even a short tip with a few steps is useful to other Foam users.
+</Tip>

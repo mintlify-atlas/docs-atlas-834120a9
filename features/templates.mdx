@@ -1,0 +1,335 @@
+---
+title: "Note templates: create consistent structured notes"
+description: "Define Markdown or JavaScript templates in .foam/templates/ to pre-fill new notes with content, variables, and smart logic based on context or date."
+keywords: ["templates", "note templates", "markdown templates", "javascript templates", "foam templates", "new note", "daily note template", "FOAM_TITLE", "FOAM_DATE"]
+---
+
+Templates let you start every new note with a consistent structure instead of a blank page. Foam supports two kinds: simple **Markdown templates** with variables, and **JavaScript templates** that can make decisions based on context.
+
+## Template location
+
+All templates live in the `.foam/templates/` directory of your workspace by default. To use a different folder, set `foam.templates.folder` in your workspace settings (path relative to workspace root).
+
+```
+.foam/
+└── templates/
+    ├── new-note.md        ← default template for new notes
+    ├── daily-note.md      ← template for daily notes
+    ├── meeting.md
+    └── weekly-review.js   ← JavaScript template
+```
+
+## Creating templates
+
+<Tabs>
+  <Tab title="Markdown template">
+    <Steps>
+      <Step title="Run the command">
+        Open the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) and run **Foam: Create New Template**.
+      </Step>
+      <Step title="Name the template">
+        Enter a name. Foam creates a `.md` file in `.foam/templates/`.
+      </Step>
+      <Step title="Edit the template">
+        Add your content and any variables you want pre-filled when the note is created.
+      </Step>
+    </Steps>
+
+    You can also create templates manually by adding any `.md` file to `.foam/templates/`.
+  </Tab>
+  <Tab title="JavaScript template">
+    Create a `.js` file in `.foam/templates/` directly. JavaScript templates must export an `async function createNote(...)` — see the [JavaScript templates](#javascript-templates) section below.
+  </Tab>
+</Tabs>
+
+## Using templates
+
+Run **Foam: Create New Note From Template** from the command palette, then pick a template from the list. Foam prompts you for any required input (such as a title), then creates the note.
+
+To create a note using the default template without picking, run **Foam: Create New Note**.
+
+## Special templates
+
+### Default template
+
+The **Foam: Create New Note** command uses the default template. Foam looks for:
+
+1. `.foam/templates/new-note.js`
+2. `.foam/templates/new-note.md`
+
+### Daily note template
+
+The **Foam: Open Daily Note** command and all date snippets (`/today`, `/tomorrow`, etc.) use the daily note template. Foam looks for:
+
+1. `.foam/templates/daily-note.js`
+2. `.foam/templates/daily-note.md`
+
+For Markdown daily note templates, define the `type` in front matter so notes are identifiable in the graph:
+
+```markdown
+---
+type: daily-note
+---
+
+# $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE
+
+## Tasks
+
+- [ ]
+
+## Notes
+
+```
+
+## Markdown templates
+
+Markdown templates support all [VS Code snippet variables](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_variables) plus a set of Foam-specific variables.
+
+### Foam variables
+
+| Variable | Description |
+|---|---|
+| `FOAM_TITLE` | The note title. Foam prompts you to enter one when the note is created. |
+| `FOAM_TITLE_SAFE` | The title in a file-system-safe format. Triggers the title prompt if `FOAM_TITLE` hasn't already done so. |
+| `FOAM_SLUG` | The slugified title (GitHub slug method). Triggers the title prompt if needed. |
+| `FOAM_SELECTED_TEXT` | Text selected in the editor when the note is created. The selection is replaced with a wikilink to the new note. |
+| `FOAM_CURRENT_DIR` | The directory of the currently active file. Falls back to the workspace root if no file is open. |
+| `FOAM_DATE_FORMAT` | The Foam date formatted using a [dayjs format string](https://day.js.org/docs/en/display/format). |
+| `FOAM_DATE_*` | A full set of date/time variables (see below). |
+
+### `FOAM_DATE_FORMAT`
+
+Format the Foam date with a dayjs format string using the `${FOAM_DATE_FORMAT:format}` syntax:
+
+| Usage | Example output |
+|---|---|
+| `$FOAM_DATE_FORMAT` | `2026-03-12T22:06:55+01:00` (ISO 8601 with timezone) |
+| `${FOAM_DATE_FORMAT:YYYY-MM-DD}` | `2026-03-12` |
+| `${FOAM_DATE_FORMAT:HH:mm}` | `22:06` |
+
+Common dayjs tokens: `YYYY` (4-digit year), `MM` (month), `DD` (day), `HH` (hour, 24h), `mm` (minute), `ss` (second), `Z` (timezone offset).
+
+### `FOAM_DATE_*` variables
+
+Foam provides its own set of date/time variables. Prefer these over VS Code's built-in `CURRENT_*` variables — they use the **Foam date**, which is correct when creating relative daily notes (e.g. `/tomorrow` populates with tomorrow's date, not today's).
+
+| Variable | Description | Example |
+|---|---|---|
+| `FOAM_DATE_YEAR` | 4-digit year | `2025` |
+| `FOAM_DATE_MONTH` | 2-digit month | `09` |
+| `FOAM_DATE_DATE` | 2-digit day of month | `15` |
+| `FOAM_DATE_DAY_NAME` | Full weekday name | `Monday` |
+| `FOAM_DATE_DAY_NAME_SHORT` | Short weekday name | `Mon` |
+| `FOAM_DATE_WEEK` | ISO 8601 week number | `37` |
+| `FOAM_DATE_WEEK_YEAR` | Year of the ISO week | `2025` |
+| `FOAM_DATE_DAY_ISO` | ISO weekday number (Mon=1, Sun=7) | `5` |
+| `FOAM_DATE_HOUR` | Hour (24h) | `14` |
+| `FOAM_DATE_MINUTE` | Minute | `30` |
+| `FOAM_DATE_SECOND` | Second | `45` |
+| `FOAM_DATE_SECONDS_UNIX` | Unix timestamp (seconds) | `1726394400` |
+
+### Template metadata
+
+Add a `foam_template` key to the front matter to control where the note is created and how it appears in the template picker:
+
+```markdown
+---
+foam_template:
+  name: Meeting Notes
+  description: Template for meeting notes with agenda and action items
+  filepath: '/meetings/$FOAM_SLUG.md'
+---
+
+# $FOAM_TITLE
+
+**Date:** ${FOAM_DATE_FORMAT:YYYY-MM-DD}
+
+## Agenda
+
+-
+
+## Notes
+
+-
+
+## Action items
+
+- [ ]
+```
+
+| Metadata key | Description |
+|---|---|
+| `name` | Human-readable name shown in the template picker |
+| `description` | Short description shown in the template picker |
+| `filepath` | Where to save the new note. Relative paths are resolved from the workspace root. |
+
+<Tip>
+  Use `$FOAM_CURRENT_DIR/$FOAM_SLUG.md` as the `filepath` to create new notes in the same directory as the file you're currently editing.
+</Tip>
+
+#### Organizing daily notes by date
+
+Use `FOAM_DATE_*` variables in `filepath` to sort daily notes into year/month subdirectories automatically:
+
+```markdown
+---
+type: daily-note
+foam_template:
+  description: Daily Note
+  filepath: '/journal/$FOAM_DATE_YEAR/$FOAM_DATE_MONTH-$FOAM_DATE_MONTH_NAME_SHORT/$FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE-daily-note.md'
+---
+
+# $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE Daily Notes
+```
+
+A note created on November 15, 2024 would be saved at `journal/2024/11-Nov/2024-11-15-daily-note.md`.
+
+## JavaScript templates
+
+JavaScript templates are `.js` files that export an async function. Use them when static variables aren't enough — for example, to produce different note structures based on the day of the week, the note title, or other runtime context.
+
+### Basic structure
+
+```javascript
+// .foam/templates/daily-note.js
+async function createNote({ trigger, foam, resolver, foamDate }) {
+  const today = dayjs();
+  const formattedDay = today.format('YYYY-MM-DD');
+
+  let content = `# Daily Note - ${formattedDay}
+
+## Today's focus
+-
+
+## Notes
+-
+`;
+
+  switch (today.day()) {
+    case 1: // Monday
+      content = `# Week Planning - ${formattedDay}
+
+## This week's goals
+- [ ] Goal 1
+- [ ] Goal 2
+
+## Focus areas
+-
+`;
+      break;
+    case 5: // Friday
+      content = `# Week Review - ${formattedDay}
+
+## What went well
+-
+
+## What could be improved
+-
+
+## Next week's priorities
+-
+`;
+      break;
+  }
+
+  return {
+    content,
+    filepath: `/weekly-planning/${formattedDay}.md`,
+  };
+}
+```
+
+The function receives:
+
+- `trigger` — information about what triggered the note creation
+- `foam` — access to the Foam workspace
+- `resolver` — resolve template variables (e.g. `await resolver.resolveFromName('FOAM_TITLE')`)
+- `foamDate` — the target date for daily notes (use `dayjs(foamDate)` for relative notes)
+
+The function must return an object with:
+
+- `content` (required) — the note content as a string
+- `filepath` (required) — where to save the note, relative to the workspace root or absolute within the workspace
+
+### Smart meeting notes example
+
+```javascript
+async function createNote({ trigger, foam, resolver }) {
+  const title = (await resolver.resolveFromName('FOAM_TITLE')) || 'Meeting';
+  const today = dayjs();
+  const isStandup = title.toLowerCase().includes('standup');
+  const isReview = title.toLowerCase().includes('review');
+
+  let template = `# ${title} - ${today.format('YYYY-MM-DD')}\n\n`;
+
+  if (isStandup) {
+    template += `## What I did yesterday
+-
+
+## What I'm doing today
+-
+
+## Blockers
+-
+`;
+  } else if (isReview) {
+    template += `## What went well
+-
+
+## What could be improved
+-
+
+## Action items
+- [ ]
+`;
+  } else {
+    template += `## Agenda
+-
+
+## Notes
+-
+
+## Action items
+- [ ]
+`;
+  }
+
+  return {
+    content: template,
+    filepath: `/meetings/${title}.md`,
+  };
+}
+```
+
+### Security and limitations
+
+JavaScript templates run in a sandboxed environment within VS Code:
+
+| | Allowed |
+|---|---|
+| Trusted VS Code workspaces | Yes |
+| Access to Foam workspace and utilities | Yes |
+| Standard JavaScript features | Yes |
+| Execution timeout | 30 seconds |
+| Direct file system access | No |
+| Network requests | No |
+| Node.js modules | No |
+
+<Warning>
+  JavaScript templates execute code on your machine. Only use templates from sources you trust. The sandbox is a best-effort security measure, not a guarantee.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Daily notes" icon="calendar" href="/features/daily-notes">
+    Set up a daily note template to start each day with a consistent structure.
+  </Card>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Use FOAM_TITLE and FOAM_SELECTED_TEXT to pre-fill links in new notes.
+  </Card>
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Add tags to your templates so every new note is categorized from the start.
+  </Card>
+  <Card title="Graph visualization" icon="share-nodes" href="/features/graph-visualization">
+    See how notes created from templates connect to your knowledge base.
+  </Card>
+</CardGroup>

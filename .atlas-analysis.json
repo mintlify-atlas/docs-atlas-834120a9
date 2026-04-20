@@ -1,0 +1,106 @@
+{
+  "projectType": "saas",
+  "projectName": "Foam",
+  "projectDescription": "A personal knowledge management and sharing system built on Visual Studio Code that uses wikilinks, graph visualization, and markdown to help you organize and connect your notes.",
+  "theme": "almond",
+  "primaryColor": "#1505fc",
+  "lightColor": "#6c64fc",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "getting-started/introduction",
+              "getting-started/installation",
+              "getting-started/first-workspace",
+              "getting-started/note-taking-basics"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/wikilinks",
+              "features/graph-visualization",
+              "features/backlinks",
+              "features/tags",
+              "features/daily-notes",
+              "features/templates"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "features/embeds",
+              "features/foam-queries",
+              "features/note-properties",
+              "features/commands"
+            ]
+          },
+          {
+            "group": "Publishing",
+            "pages": [
+              "publishing/overview",
+              "publishing/github-pages",
+              "publishing/other-platforms"
+            ]
+          },
+          {
+            "group": "Recipes & Tips",
+            "pages": [
+              "recipes/overview",
+              "recipes/migrating-to-foam",
+              "recipes/workflows",
+              "frequently-asked-questions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contributing",
+        "groups": [
+          {
+            "group": "Development",
+            "pages": [
+              "contributing/contribution-guide",
+              "contributing/architecture",
+              "contributing/testing",
+              "contributing/code-of-conduct"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Wikilink autocompletion and navigation with [[double bracket]] syntax",
+    "Interactive graph visualization of note connections",
+    "Automatic backlink discovery across the knowledge base",
+    "Daily notes with date-relative snippets (/today, /tomorrow)",
+    "Note templates (Markdown and JavaScript) for consistent structure",
+    "Tag system with hierarchical tags and Tag Explorer panel",
+    "Note embeds (![[note-name]]) for transclusion of content",
+    "Foam Queries for dynamic lists and tables of notes in preview",
+    "Link syncing on file rename to keep references consistent",
+    "Orphans and Placeholders panels for knowledge base health",
+    "YAML front matter support for note properties and metadata"
+  ],
+  "publicApiSurface": [
+    "foam-vscode.show-graph command",
+    "foam-vscode.create-note command",
+    "foam-vscode.open-daily-note command",
+    "foam-vscode.create-note-from-template command",
+    "foam-vscode.open-resource command",
+    "foam-vscode.convert-wikilink-to-mdlink command",
+    "foam-vscode.convert-mdlink-to-wikilink command",
+    "foam-query code block syntax",
+    "foam-query-js code block syntax",
+    ".foam/templates/ directory for note templates",
+    "FOAM_TITLE, FOAM_DATE_*, FOAM_SELECTED_TEXT template variables",
+    "foam.graph.views configuration",
+    "foam.openDailyNote.onStartup configuration"
+  ]
+}

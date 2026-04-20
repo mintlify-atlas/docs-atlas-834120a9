@@ -1,0 +1,111 @@
+---
+title: "Publish Foam notes to GitHub Pages"
+description: "Turn on GitHub Pages for your Foam repository and Jekyll builds your notes into a navigable website automatically — no separate build pipeline required."
+keywords: ["github pages", "jekyll", "publishing", "wikilinks", "link reference definitions", "foam-template"]
+---
+
+GitHub Pages is the quickest way to publish a Foam workspace. When you enable it on your repository, GitHub uses Jekyll to build your markdown notes into a website automatically. Every push to your main branch triggers a new build — there's nothing to configure and no separate hosting account needed.
+
+## Before you start
+
+You need:
+
+- A Foam workspace stored in a GitHub repository (public or private)
+- The repository cloned locally with VS Code and the Foam extension installed
+
+## Enable link reference definitions
+
+Standard markdown processors like Jekyll don't understand Foam's `[[wikilinks]]` syntax. Before publishing, configure Foam to append link reference definitions to each note so that Jekyll can resolve links between pages.
+
+Open your VS Code workspace settings and set:
+
+```json
+{
+  "foam.edit.linkReferenceDefinitions": "withoutExtensions"
+}
+```
+
+<Note>
+  Use `"withoutExtensions"` for GitHub Pages. Jekyll generates URLs without `.md` extensions (e.g., `/data-science` not `/data-science.md`), so the references need to match.
+</Note>
+
+After saving the setting, run **Foam: Run Janitor** from the command palette to regenerate definitions across all notes.
+
+## Publish to GitHub Pages
+
+<Steps>
+  <Step title="Open your repository settings">
+    Go to your GitHub repository in a browser and click the **Settings** tab.
+  </Step>
+  <Step title="Enable GitHub Pages">
+    In the left sidebar, click **Pages**. Under **Source**, select **Deploy from a branch**, then choose your main branch and the root folder (`/`). Click **Save**.
+  </Step>
+  <Step title="Wait for the build">
+    GitHub Actions will run Jekyll and publish your site. After a minute or two, the **Pages** settings screen shows the URL where your site is live — typically `https://your-username.github.io/your-repo`.
+  </Step>
+</Steps>
+
+GitHub Pages uses the [Primer](https://github.com/pages-themes/primer) theme by default. You can customize layouts and styles by following the Primer theme documentation.
+
+## Test your site locally
+
+You can preview the Jekyll build on your machine before pushing changes.
+
+<Steps>
+  <Step title="Create a Gemfile">
+    In the root of your workspace, create a file named `Gemfile` with the following content. Replace `VERSION` with the latest version number from [rubygems.org/gems/github-pages](https://rubygems.org/gems/github-pages):
+
+    ```ruby
+    source 'https://rubygems.org'
+
+    gem "github-pages", "VERSION"
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    Run the following in your terminal:
+
+    ```bash
+    bundle
+    ```
+  </Step>
+  <Step title="Initialise Jekyll">
+    ```bash
+    bundle exec jekyll 3.9.0 new .
+    ```
+
+    Then edit the `Gemfile` according to the instructions in step 8 of GitHub's [Creating your site](https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/creating-a-github-pages-site-with-jekyll) guide.
+  </Step>
+  <Step title="Serve locally">
+    ```bash
+    bundle exec jekyll serve
+    ```
+
+    Open `http://localhost:4000` to preview your site.
+  </Step>
+</Steps>
+
+## Enable navigation on GitHub.com
+
+When readers browse your repository directly on GitHub (not the Pages site), they can follow links between notes if you use `"withExtensions"` instead:
+
+```json
+{
+  "foam.edit.linkReferenceDefinitions": "withExtensions"
+}
+```
+
+This appends `.md` to each reference, which GitHub's file browser understands. The trade-off is that these links won't resolve correctly on the Jekyll-built Pages site, which strips extensions from URLs.
+
+<Tip>
+  If you want both GitHub file navigation and a working Jekyll site, publish from a dedicated branch with `"withoutExtensions"` while keeping your working branch set to `"withExtensions"`.
+</Tip>
+
+## Alternative Jekyll templates
+
+The community has built several templates that extend GitHub Pages publishing with additional features:
+
+- [foam-jekyll-template](https://github.com/hikerpig/foam-jekyll-template) — a Jekyll template designed for Foam workspaces ([demo](https://hikerpig.github.io/foam-jekyll-template/))
+- [gatsby-digital-garden](https://github.com/mathieudutour/gatsby-digital-garden) — a Gatsby alternative deployable to GitHub Pages ([demo](https://mathieudutour.github.io/gatsby-digital-garden/))
+- [foam-mkdocs-template](https://github.com/Jackiexiao/foam-mkdocs-template) — a MkDocs-based option ([demo](https://jackiexiao.github.io/foam/))
+
+You can also customise the look of your site by editing `assets/css/style.scss` in the foam-template.

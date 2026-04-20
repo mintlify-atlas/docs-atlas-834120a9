@@ -1,0 +1,158 @@
+---
+title: "Wikilinks: connect your notes with [[double brackets]]"
+description: "Link notes with [[double bracket]] syntax — Foam autocompletes targets, supports section and block links, aliases, and syncs links on rename."
+keywords: ["wikilinks", "links", "double brackets", "note linking", "section links", "block links", "aliases"]
+---
+
+Wikilinks are the foundation of Foam's linking system. Type `[[note-name]]` anywhere in a note to create a connection — Foam handles autocompletion, navigation, and keeping those links up to date as your workspace grows.
+
+## Creating wikilinks
+
+Type `[[` and start typing a note name. Foam's autocompletion shows matching notes from your workspace as you type.
+
+<Steps>
+  <Step title="Open the autocomplete menu">
+    Type `[[` in any note. The autocomplete dropdown appears automatically.
+  </Step>
+  <Step title="Select a note">
+    Continue typing to filter results, then press `Tab` or `Enter` to confirm.
+  </Step>
+  <Step title="Navigate to the linked note">
+    Hold `Ctrl` (or `Cmd` on Mac) and click the wikilink, or place your cursor on it and press `F12`.
+  </Step>
+</Steps>
+
+## Placeholders
+
+A wikilink to a file that doesn't exist yet becomes a **placeholder** — displayed with different styling to show the target note is missing. Placeholders are useful for planning your knowledge structure before writing the notes.
+
+```markdown
+I need to write more about [[machine-learning]] and [[neural-networks]].
+```
+
+Click a placeholder link to create the missing note. You can also see all placeholders in the graph view using the **Foam: Show Graph** command, or in the **Placeholders** panel in the sidebar.
+
+## Section links
+
+Link to a specific heading within a note using `#` after the note name. Foam autocompletes section titles as you type.
+
+```markdown
+See [[project-notes#Goals]] for the full list of objectives.
+```
+
+For links within the same document, omit the note name:
+
+```markdown
+See [the goals section](#goals) below.
+```
+
+## Block links
+
+Link to a specific paragraph, list item, heading, or blockquote using `#^` followed by a block ID.
+
+```markdown
+[[research-notes#^key-finding]]
+```
+
+To create a block anchor, add `^your-id` at the end of any block element in the target note:
+
+```markdown
+This conclusion is supported by three independent studies. ^key-finding
+```
+
+Foam autocompletes block IDs when you type `#^` inside a wikilink, and warns you if the target ID doesn't exist.
+
+<Tip>
+  You can also embed a block inline using `![[note#^blockid]]` — only the referenced block's content is shown in the preview.
+</Tip>
+
+## Link aliases
+
+Display different text for a wikilink using the `|` separator:
+
+```markdown
+[[graph-visualization|the graph view]]
+[[daily-notes|my journal]]
+```
+
+The text before `|` is the note identifier; the text after is what's displayed.
+
+## Directory links
+
+Linking to a folder name navigates to that folder's index file — either `index.md` or `README.md`.
+
+```markdown
+[[projects]]          → opens projects/index.md
+[[projects/2024]]     → opens projects/2024/index.md
+```
+
+If a file named `projects.md` exists alongside a `projects/` folder, the file takes priority. To disable directory links entirely, set `foam.links.directory.mode` to `disabled` in your VS Code settings.
+
+## Link syncing on rename
+
+When you rename or move a note or folder, Foam automatically updates all wikilinks pointing to it. This is enabled by default.
+
+```json
+"foam.links.sync.enable": false
+```
+
+Set the above to `false` to disable automatic link syncing.
+
+<Note>
+  For standard Markdown links (`[text](path/to/note.md)`), VS Code handles renaming separately. Enable it by setting `markdown.updateLinksOnFileMove.enabled` to `"always"` or `"prompt"` in your VS Code settings.
+</Note>
+
+## Converting between link formats
+
+Foam can automatically generate link reference definitions at the bottom of your files, making wikilinks compatible with standard Markdown processors (GitHub Pages, Jekyll, and others).
+
+Enable it in your settings:
+
+```json
+"foam.edit.linkReferenceDefinitions": "withExtensions"
+```
+
+This adds a section like the following to each file automatically when you save:
+
+```markdown
+[[Data Science]] and [[Statistics]]
+
+[Data Science]: data-science.md 'Data Science'
+[Statistics]: statistics.md 'Statistics'
+```
+
+**Options:**
+
+| Value | Behavior |
+|---|---|
+| `"off"` | Disabled (default) |
+| `"withoutExtensions"` | References without file extension |
+| `"withExtensions"` | References with file extension |
+
+## Link format setting
+
+By default, Foam's autocomplete inserts wikilinks (`[[note-name]]`). To have it insert standard markdown links instead, set:
+
+```json
+"foam.completion.linkFormat": "wikilink"
+```
+
+| Value | Inserted format |
+|---|---|
+| `"wikilink"` (default) | `[[note-name]]` |
+| `"link"` | `[Note Name](note-name.md)` |
+
+<CardGroup cols={2}>
+  <Card title="Block anchors" icon="anchor" href="/features/wikilinks">
+    Link to specific paragraphs, list items, and blockquotes within notes.
+  </Card>
+  <Card title="Graph visualization" icon="share-nodes" href="/features/graph-visualization">
+    See all your wikilink connections as a visual network.
+  </Card>
+  <Card title="Backlinks" icon="arrow-left" href="/features/backlinks">
+    Discover which notes link back to the note you're reading.
+  </Card>
+  <Card title="Templates" icon="file-lines" href="/features/templates">
+    Create new notes from templates with pre-filled wikilinks.
+  </Card>
+</CardGroup>

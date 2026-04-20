@@ -1,97 +1,64 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Foam: Personal Knowledge Management for VS Code"
+description: "Foam is a free, open-source personal knowledge base for VS Code. Connect notes with wikilinks, visualize ideas as a graph, and publish your knowledge."
 ---
 
-## Setting up
+Foam transforms VS Code into a powerful personal knowledge management system. Write notes in plain markdown, connect them with `[[wikilinks]]`, and watch your knowledge base grow into an interconnected graph of ideas — all stored as files you own completely.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get Started" icon="rocket" href="/getting-started/introduction">
+    Install Foam and set up your first knowledge base in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Core Features" icon="star" href="/features/wikilinks">
+    Explore wikilinks, graph visualization, backlinks, tags, and more
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Note Templates" icon="file-lines" href="/features/templates">
+    Create consistent notes with markdown and JavaScript templates
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Publish Your Notes" icon="globe" href="/publishing/overview">
+    Share your knowledge base to GitHub Pages, Netlify, and more
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is Foam?
 
-Everything you need to create world-class documentation.
+Foam is inspired by [Roam Research](https://roamresearch.com/) but built entirely on open tools — VS Code, markdown files, and GitHub. Your notes are plain `.md` files that you own and control. Foam adds the connective tissue: wikilinks that auto-complete, a live graph of how notes relate, backlinks that surface unexpected connections, and a template engine for structured note-taking.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Graph Visualization" icon="diagram-project" href="/features/graph-visualization">
+    See all your notes as an interactive network graph
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Backlinks" icon="link" href="/features/backlinks">
+    Discover which notes reference your current note
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Daily Notes" icon="calendar" href="/features/daily-notes">
+    Build a journaling habit with quick daily note creation
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Organize notes with hierarchical tags and the Tag Explorer
   </Card>
-</Columns>
+  <Card title="Note Embeds" icon="code-merge" href="/features/embeds">
+    Embed content from other notes for transclusion
+  </Card>
+  <Card title="Foam Queries" icon="magnifying-glass" href="/features/foam-queries">
+    Dynamic lists and tables of notes inside your markdown
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started in 3 steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install the Foam extension">
+    Open VS Code, go to the Extensions panel (`Ctrl+Shift+X`), search for **Foam**, and click **Install**.
+  </Step>
+  <Step title="Create your workspace">
+    Use the [foam-template](https://github.com/foambubble/foam-template/generate) to generate a GitHub repository pre-configured for Foam, then clone it and open it in VS Code.
+  </Step>
+  <Step title="Start connecting your notes">
+    Create a note, type `[[` to start a wikilink, and select from autocomplete. Run **Foam: Show Graph** to see your knowledge base visualized as a network.
+  </Step>
+</Steps>
+
+<Note>
+  Foam is free and open source under the MIT license. Your notes are plain markdown files — no vendor lock-in, no proprietary formats.
+</Note>

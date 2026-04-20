@@ -1,0 +1,224 @@
+---
+title: "Migrate your notes to Foam from other apps"
+description: "Step-by-step instructions for moving your notes into Foam from Obsidian, Roam Research, or OneNote, with tips for a smooth transition."
+keywords: ["migrate to foam", "obsidian to foam", "roam to foam", "onenote to foam", "import notes"]
+---
+
+Foam stores notes as plain markdown files in a regular folder, which makes it straightforward to migrate from other note-taking tools. The process generally involves exporting your notes from the source app, converting them to markdown if needed, and opening the folder as a Foam workspace in VS Code. Select your current app below for specific steps and guidance.
+
+<Tabs>
+  <Tab title="Obsidian">
+
+## Migrating from Obsidian
+
+Obsidian and Foam share a lot of common ground: both use `[[wikilinks]]`, both store notes as local `.md` files, and both support tags. This means a migration is mostly about moving files rather than converting formats.
+
+### Key differences
+
+| Feature | Obsidian | Foam |
+|---|---|---|
+| Editor | Standalone app | VS Code extension |
+| Wikilinks | `[[note name]]` | `[[note name]]` (same) |
+| Aliases | `[[note\|alias]]` | `[[note\|alias]]` (same) |
+| Block references | `[[note#^block-id]]` | Not supported |
+| Graph view | Built-in | Built-in |
+| Plugins | Large plugin ecosystem | VS Code extensions |
+| Pricing | Free core, paid sync | Free and open source |
+| File storage | Local or Obsidian Sync | Local + Git |
+
+### Migration steps
+
+<Steps>
+  <Step title="Export your vault">
+    Obsidian stores notes as plain `.md` files on disk. Your vault folder is already in the format Foam needs — no export step is required. Locate your vault folder in Finder, File Explorer, or wherever you saved it.
+  </Step>
+  <Step title="Open the folder in VS Code">
+    In VS Code, select **File → Open Folder** and choose your Obsidian vault folder. VS Code will open it as a workspace.
+  </Step>
+  <Step title="Install Foam and recommended extensions">
+    Open the Extensions panel (`Ctrl+Shift+X`), search for **Foam**, and install it. Also install [Markdown All in One](https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one) and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) for the best experience.
+  </Step>
+  <Step title="Verify wikilinks resolve">
+    Open a note that contains `[[wikilinks]]` and hover over a link. Foam should show a preview. If links appear broken, run **Foam: Run Janitor** from the command palette (`Ctrl+Shift+P`) to regenerate link reference definitions.
+  </Step>
+  <Step title="Review unsupported syntax">
+    Check your notes for Obsidian-specific syntax that Foam does not support, including block references (`[[note#^block-id]]`), Dataview queries, and Obsidian-only callout syntax (`> [!note]`). These will not render in Foam or VS Code's markdown preview.
+  </Step>
+  <Step title="Set up Git (optional)">
+    If you want automatic backup and sync, initialize a Git repository in your vault folder and push it to GitHub. See the [automatic Git syncing](/recipes/workflows#automatic-git-syncing) recipe for a one-click setup.
+  </Step>
+</Steps>
+
+### What maps to what
+
+- **Obsidian wikilinks** → Foam wikilinks (identical syntax)
+- **Obsidian tags** (`#tag`) → Foam tags (identical syntax)
+- **Obsidian frontmatter** → Foam frontmatter (identical)
+- **Obsidian daily notes** → Foam daily notes (configure date format in settings)
+- **Obsidian templates** → Foam templates (different syntax; rewrite as needed)
+- **Obsidian Dataview** → Foam queries (different syntax; not a direct replacement)
+
+<Note>
+  Obsidian's `.obsidian/` folder contains app configuration and plugin data. You can safely ignore it in Foam — it won't interfere with your notes.
+</Note>
+
+  </Tab>
+  <Tab title="Roam Research">
+
+## Migrating from Roam Research
+
+Roam Research uses a graph-based structure with block references and daily notes as first-class citizens. Foam is file-based, so the migration involves exporting Roam's nested block structure to flat markdown files and accepting that some Roam-specific features don't have direct equivalents.
+
+### Key differences
+
+| Feature | Roam Research | Foam |
+|---|---|---|
+| Storage | Cloud (proprietary) | Local `.md` files |
+| Wikilinks | `[[Page Name]]` | `[[note-name]]` |
+| Block references | `((block-id))` | Not supported |
+| Daily notes | Automatic, date-titled | Automatic, configurable format |
+| Nested bullets | Core data structure | Standard markdown lists |
+| Queries | Built-in Datalog | Foam queries (limited) |
+| Bidirectional links | Built-in | Built-in via backlinks |
+
+### Migration steps
+
+<Steps>
+  <Step title="Export your Roam graph">
+    In Roam Research, open the **All Pages** view, then click the **Export All** button (top right). Choose **Markdown** as the format. Roam will download a `.zip` file containing one `.md` file per page.
+  </Step>
+  <Step title="Unzip and inspect the files">
+    Unzip the archive into a new folder. Open a few files in a text editor to check the structure. Roam exports nested bullets as indented markdown lists, and page links as `[[Page Name]]` — Foam will recognize these as wikilinks.
+  </Step>
+  <Step title="Clean up block references">
+    Roam's block references (`((block-id))`) export as raw IDs that Foam cannot resolve. Do a global search for `((` in VS Code (`Ctrl+Shift+F`) and manually replace or remove these references.
+  </Step>
+  <Step title="Normalize link names">
+    Roam page names often include spaces and capitalization (`[[My Note]]`). Foam resolves wikilinks case-insensitively and handles spaces, but you may prefer to rename files to kebab-case for consistency. VS Code's built-in rename (`F2` on a file) updates all wikilinks automatically.
+  </Step>
+  <Step title="Open the folder as a Foam workspace">
+    In VS Code, select **File → Open Folder** and choose the exported folder. Install the Foam extension if you haven't already, and verify that wikilinks resolve correctly.
+  </Step>
+  <Step title="Migrate daily notes">
+    Roam exports daily notes as pages named by date (e.g., `November 15th, 2023`). Foam's daily notes use a configurable filename format (default: `YYYY-MM-DD.md`). Rename your daily note files to match Foam's format if you want them to integrate with the daily notes feature.
+  </Step>
+</Steps>
+
+### What maps to what
+
+- **Roam pages** → Foam notes (`.md` files)
+- **Roam `[[Page Name]]` links** → Foam wikilinks (same syntax)
+- **Roam `#tag`** → Foam tags (same syntax)
+- **Roam daily notes** → Foam daily notes (rename files to match your date format)
+- **Roam block references `(())`** → No direct equivalent; convert to regular links or remove
+- **Roam nested bullets** → Standard markdown nested lists
+
+<Warning>
+  Block-level granularity is a core feature of Roam that Foam does not replicate. If your workflow relies heavily on block references, expect to restructure some notes after migration.
+</Warning>
+
+  </Tab>
+  <Tab title="OneNote">
+
+## Migrating from OneNote
+
+OneNote stores content in a proprietary binary format, so migration requires a conversion step. The community-maintained PowerShell script [ConvertOneNote2MarkDown](https://github.com/nixsee/ConvertOneNote2MarkDown) automates the conversion from OneNote to markdown files.
+
+### What the converter does
+
+The script uses the OneNote COM object model to export your notebooks to Word documents, then uses [Pandoc](https://pandoc.org/) to convert those Word documents into markdown. It also:
+
+- Recreates your notebook and section folder structure
+- Moves images to a `/media` folder and fixes image references in the markdown
+- Adds a title, description, and date header to each file
+
+### Prerequisites
+
+- Windows PC with OneNote installed (the script uses the OneNote desktop app)
+- [Pandoc](https://pandoc.org/installing.html) installed
+- PowerShell (included with Windows)
+- [Onetastic](https://getonetastic.com/download) (optional but recommended — expands collapsed paragraphs before export)
+
+### Migration steps
+
+<Steps>
+  <Step title="Prepare OneNote">
+    Open the OneNote desktop app and ensure all notebooks you want to export are loaded. If you use collapsed paragraphs, install [Onetastic](https://getonetastic.com/download), import the macro included in the ConvertOneNote2MarkDown release, and run it on each notebook to expand all content before conversion.
+  </Step>
+  <Step title="Install Pandoc">
+    Download and install [Pandoc](https://pandoc.org/installing.html) for your system. Verify the installation by opening a terminal and running:
+
+    ```bash
+    pandoc --version
+    ```
+  </Step>
+  <Step title="Clone the conversion script">
+    Clone the ConvertOneNote2MarkDown repository to your computer:
+
+    ```bash
+    git clone https://github.com/nixsee/ConvertOneNote2MarkDown.git
+    ```
+
+    In VS Code, use **File → Add Folder to Workspace** to open the cloned folder, then right-click the folder in the sidebar and select **Open in Integrated Terminal**.
+  </Step>
+  <Step title="Run the script">
+    In the PowerShell terminal, run:
+
+    ```powershell
+    .\ConvertOnenote2Markdown-v2
+    ```
+
+    If you receive a security error, run the following first:
+
+    ```powershell
+    Set-ExecutionPolicy Bypass -Scope Process
+    ```
+
+    If the issue persists, try running both OneNote and PowerShell as administrator.
+  </Step>
+  <Step title="Choose your output directory">
+    When prompted, enter a full absolute path to an empty folder where the markdown files should be saved. Do not use a relative path.
+
+    <Warning>
+      Use an empty destination folder. The script writes files and folder structure there — any existing files could be overwritten.
+    </Warning>
+  </Step>
+  <Step title="Wait for conversion to complete">
+    The conversion can take a while for large notebooks, since generating Word documents from OneNote is the slowest step. Do not delete the intermediate Word documents on your first run — they save significant time if you need to re-run the script with different settings.
+
+    Press `Ctrl+C` at any time to stop the process.
+  </Step>
+  <Step title="Open the output folder in Foam">
+    Once conversion is complete, open VS Code, select **File → Open Folder**, and choose the output directory. Install the Foam extension and verify that your notes appear correctly.
+  </Step>
+</Steps>
+
+### What maps to what
+
+- **OneNote notebooks** → Top-level folders
+- **OneNote sections** → Subfolders
+- **OneNote pages** → Individual `.md` files
+- **Embedded images** → Markdown image references pointing to `/media` folder
+- **Page titles** → Added as frontmatter and H1 headings
+- **OneNote tags** → Not automatically converted; add `#tags` manually after migration
+
+### Tips for a smooth migration
+
+- Do a test run on a single section before converting all your notebooks.
+- Inspect several `.md` files before the full conversion finishes to check output quality.
+- Tables and complex formatting from OneNote may not convert cleanly — review and fix them manually.
+- Once you're happy with the results, open the folder as a Foam workspace and start linking your notes with `[[wikilinks]]`.
+
+<Tip>
+  The ConvertOneNote2MarkDown script has many options. Read the [repository README](https://github.com/nixsee/ConvertOneNote2MarkDown) for the full list of parameters you can pass to customize image handling, file naming, and more.
+</Tip>
+
+  </Tab>
+</Tabs>
+
+## General tips for any migration
+
+- **Start with a subset.** Migrate one section or notebook first to validate the process before converting everything.
+- **Don't rush the cleanup.** Broken links and formatting issues are normal after migration. Use VS Code's global search (`Ctrl+Shift+F`) to find and fix them incrementally.
+- **Use the Foam janitor.** Run **Foam: Run Janitor** from the command palette after opening your migrated notes to regenerate link reference definitions and fix common issues.
+- **Commit early.** Initialize a Git repository in your notes folder before you start editing, so you can roll back if something goes wrong.

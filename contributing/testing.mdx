@@ -1,0 +1,158 @@
+---
+title: "Testing in Foam: unit and integration tests"
+description: "Learn about Foam's two test types, how to run them, and the conventions for writing clear, maintainable tests alongside the source code."
+keywords: ["testing", "unit tests", "integration tests", "Vitest", "spec", "test", "vscode mock", "unit-ready"]
+---
+
+Foam uses two distinct test types with different environments and trade-offs. Understanding the distinction before writing or running tests saves a lot of confusion.
+
+## Test types
+
+### Unit tests (`*.test.ts`)
+
+Unit tests verify pure business logic with no VS Code dependency.
+
+- Run with **Vitest** in a plain Node.js environment — no extension host required.
+- Fastest to execute; suitable for tight development feedback loops.
+- Live alongside the source files they test in `src/`.
+- Should never import `vscode` or mock anything in `core/`.
+
+### Integration tests (`*.spec.ts`)
+
+Integration tests cover features that interact with VS Code APIs.
+
+- Can run in **two** environments, depending on whether they carry the `@unit-ready` marker.
+- Live alongside source files in `src/features/` and service layers.
+
+<Tabs>
+  <Tab title="@unit-ready specs">
+    Specs that start with the comment `/* @unit-ready */` use Foam's VS Code API mock and run as part of `yarn test:unit`. They also run in the real extension host when you run `yarn test:e2e` — this is intentional.
+
+    ```typescript
+    /* @unit-ready */
+    import * as vscode from 'vscode';
+    // Test uses VS Code APIs but works with the mock
+    ```
+
+    Use this path when your test doesn't rely on complex VS Code UI state, real file-system watching with timing, or extension packaging.
+  </Tab>
+  <Tab title="Full VS Code specs">
+    Specs without `@unit-ready` require the full VS Code extension host. They are slower but give you complete integration coverage.
+
+    Reserve this for tests that validate:
+    - Complex VS Code UI interactions
+    - Real file-system watching with timing requirements
+    - Extension packaging or activation behavior
+    - VS Code's internal state management
+  </Tab>
+</Tabs>
+
+### Performance comparison
+
+| Test type | Environment | Speed | VS Code APIs |
+|-----------|-------------|-------|--------------|
+| `*.test.ts` | Vitest (Node.js) | Fastest | No |
+| `*.spec.ts` with `@unit-ready` | Vitest + VS Code mocks | Fast | Yes (mocked) |
+| `*.spec.ts` without `@unit-ready` | VS Code extension host | Slow | Yes (real) |
+
+## Running tests
+
+Run all commands from `packages/foam-vscode/`.
+
+```bash
+yarn test             # Run unit tests then integration tests sequentially
+yarn test:unit        # Unit tests + @unit-ready specs (with VS Code mock)
+yarn test:e2e         # All *.spec.ts files in the full VS Code extension host
+```
+
+<Note>
+  Additional parameters passed to the test commands are ignored by the custom runner script. You cannot run a single test file in isolation — you always run the full suite.
+</Note>
+
+During active development, `yarn test:unit` gives the fastest feedback. Use `yarn test` (or `yarn test:e2e`) before opening a pull request.
+
+### Resetting the test workspace
+
+```bash
+yarn test-reset-workspace   # Clean up files left by integration tests
+```
+
+### Testing the graph webview
+
+The `@foam/graph` webview has its own test suite, separate from the extension:
+
+```bash
+yarn workspace @foam/graph test   # Vitest + happy-dom
+```
+
+## Test conventions
+
+### File placement
+
+Test files live **next to the source files** they cover:
+
+```
+src/features/wikilinks.ts
+src/features/wikilinks.test.ts
+src/features/wikilinks.spec.ts
+```
+
+### Never mock `core/`
+
+Do not mock anything inside `packages/foam-vscode/src/core/`. Core code must be written to be directly testable. If I/O is required, use temporary directories.
+
+### Use the test utilities
+
+Foam ships several helpers — use them rather than writing boilerplate from scratch:
+
+| File | Purpose |
+|------|---------|
+| `src/test/test-utils.ts` | General test helpers |
+| `src/test/test-utils-vscode.ts` | VS Code-specific helpers |
+| `src/test/test-datastore.ts` | In-memory DataStore for tests |
+
+### Self-contained test cases
+
+Set up and tear down state **within each test case** rather than using `beforeEach`/`afterEach`, unless sharing setup makes the suite significantly cleaner. Self-contained tests are easier to read in isolation and less likely to leak state.
+
+```typescript
+it('resolves a wikilink to an existing note', async () => {
+  // Arrange: create workspace and note inline
+  const workspace = createTestWorkspace();
+  const note = createTestNote({ uri: '/notes/my-note.md', title: 'My Note' });
+  workspace.set(note);
+
+  // Act
+  const resolved = workspace.find('my-note');
+
+  // Assert
+  expect(resolved?.uri.path).toBe('/notes/my-note.md');
+
+  // Tear down (if needed)
+  workspace.dispose();
+});
+```
+
+### Phrase tests as expected behaviors
+
+Test names should describe what the feature is supposed to do, not what function is called. Tests double as documentation of expected behavior.
+
+```typescript
+// Good — describes a behavior
+it('returns undefined when the wikilink target does not exist', ...);
+
+// Avoid — describes implementation
+it('workspace.find returns null for missing key', ...);
+```
+
+Cover both happy paths and edge cases. Never fix a failing test by weakening the assertion — fix the underlying code instead.
+
+## Adding tests for new features
+
+When adding a feature:
+
+1. Create the feature file in `src/features/`.
+2. Add a `*.test.ts` file for any pure logic that has no VS Code dependency.
+3. Add a `*.spec.ts` file for VS Code integration. Add `/* @unit-ready */` if the test can run with the mock.
+4. Run `yarn test:unit` to verify unit and mock-compatible tests pass.
+5. Run `yarn test` to verify the full suite before opening a PR.

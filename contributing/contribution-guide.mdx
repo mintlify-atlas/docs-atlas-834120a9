@@ -1,0 +1,158 @@
+---
+title: "How to contribute to Foam"
+description: "Set up your local environment, understand the project structure, and submit your first pull request to the Foam open-source extension."
+keywords: ["contributing", "development", "fork", "pull request", "setup", "yarn", "monorepo"]
+---
+
+Foam welcomes contributions of any kind — code, documentation, bug reports, and ideas. This guide walks you through setting up a local development environment and submitting your first pull request.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Node.js** >= 22
+- **yarn** (classic or berry)
+- **VS Code** with the **Dev Containers** extension (optional, but recommended)
+
+<Note>
+  If you prefer not to install Node.js and Yarn locally, you can use the provided Dev Container — see [Using Dev Containers](#using-dev-containers) below.
+</Note>
+
+## Getting set up
+
+<Steps>
+  <Step title="Fork the repository">
+    Click **Fork** in the top-right corner of [foambubble/foam](https://github.com/foambubble/foam) on GitHub to create a copy under your account.
+  </Step>
+  <Step title="Clone your fork">
+    ```bash
+    git clone https://github.com/your_username/foam.git
+    cd foam
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    Run this from the repository root. Yarn workspaces will install dependencies for all packages at once.
+    ```bash
+    yarn install
+    ```
+  </Step>
+  <Step title="Build all packages">
+    ```bash
+    yarn build
+    ```
+    You should now be ready to start working.
+  </Step>
+</Steps>
+
+## Using Dev Containers
+
+If you want to skip installing Node.js and Yarn locally, Foam ships a Dev Container configuration that sets up a ready-to-use environment inside Docker.
+
+<Steps>
+  <Step title="Install the Dev Containers extension">
+    Install [VS Code](https://code.visualstudio.com/) and the [Dev Containers](https://aka.ms/vscode-remote/download/extension) extension.
+  </Step>
+  <Step title="Open the repository in VS Code">
+    Open the cloned `foam` folder in VS Code.
+  </Step>
+  <Step title="Reopen in container">
+    Open the Command Palette (**Ctrl/Cmd + Shift + P**) and run **Dev Containers: Reopen in Container**. VS Code will build a Docker image with Node.js and run `yarn install` automatically.
+  </Step>
+</Steps>
+
+## Repository structure
+
+Foam is a monorepo managed with [Yarn workspaces](https://classic.yarnpkg.com/en/docs/workspaces/). The two primary packages are:
+
+| Path | Description |
+|------|-------------|
+| `packages/foam-vscode/` | The VS Code extension |
+| `packages/foam-vscode/webview-ui/graph/` | The graph visualization web component (`@foam/graph`) |
+
+### Inside `packages/foam-vscode/src/`
+
+| Directory | Purpose |
+|-----------|---------|
+| `core/` | Platform-agnostic business logic — **no `vscode` dependencies allowed** |
+| `features/` | VS Code-specific features and UI |
+| `services/` | Service implementations (minimal VS Code coupling) |
+| `test/` | Test utilities and mocks |
+
+<Warning>
+  Code in `core/` must **never** import the `vscode` library or depend on files outside of `core/`. This keeps the business logic platform-independent and unit-testable without VS Code.
+</Warning>
+
+### The `@foam/graph` web component
+
+The graph webview is a standalone, publishable Lit web component.
+
+- Source lives in `webview-ui/graph/src/`; the `static/dataviz/` directory is **build output** (gitignored).
+- `src/protocol.ts` owns the message contract between the extension host and the webview. The extension imports types from `@foam/graph/protocol`.
+- Build the webview with `yarn workspace @foam/graph build`.
+
+## Development workflow
+
+To run the extension locally during development:
+
+<Steps>
+  <Step title="Open the Run and Debug panel">
+    In VS Code, open the **Run and Debug** activity bar (the bug icon on the left) and select **Run VSCode Extension** from the dropdown.
+  </Step>
+  <Step title="Launch the extension host">
+    Press **F5** or click the green **play** button. A new VS Code window opens with your local build of Foam installed.
+  </Step>
+  <Step title="Open a Foam workspace">
+    In the extension host window, open a Foam workspace — your personal notes folder or a new one from [foam-template](https://github.com/foambubble/foam-template).
+  </Step>
+  <Step title="Verify the extension is working">
+    Open the Command Palette (**Ctrl/Cmd + Shift + P**) and run **Foam: Update Markdown Reference List**. If no errors appear, everything is working.
+  </Step>
+</Steps>
+
+### Useful development commands
+
+Run these from `packages/foam-vscode/`:
+
+```bash
+yarn watch        # Watch mode — rebuilds on file changes
+yarn lint         # Run ESLint
+yarn clean        # Remove build outputs
+yarn reset        # Full clean, install, and rebuild
+```
+
+## Submitting a pull request
+
+<Steps>
+  <Step title="Push your branch to your fork">
+    ```bash
+    git push origin my-feature-branch
+    ```
+  </Step>
+  <Step title="Open a pull request">
+    Go to the [foambubble/foam](https://github.com/foambubble/foam) repository. GitHub will show a **Compare & pull request** banner for your recently pushed branch.
+  </Step>
+  <Step title="Fill in the PR description">
+    Describe what you changed and why. Link to any related issues using `Closes #123` or `Fixes #123` so GitHub closes them automatically on merge.
+  </Step>
+  <Step title="Wait for review">
+    Maintainers and community members will review your PR and may leave feedback in the thread. Address comments and push follow-up commits to the same branch.
+  </Step>
+  <Step title="Merge">
+    Once the PR is approved, a maintainer will merge it. Congratulations!
+  </Step>
+</Steps>
+
+<Tip>
+  Keep pull requests focused on a single change. Smaller PRs are easier to review and land faster.
+</Tip>
+
+## Getting help
+
+<CardGroup cols={2}>
+  <Card title="Discord community" icon="message-circle" href="https://foambubble.github.io/join-discord/g">
+    Chat with the Foam community, ask questions, and share ideas.
+  </Card>
+  <Card title="GitHub Issues" icon="circle-dot" href="https://github.com/foambubble/foam/issues">
+    Browse existing issues or file a new one to report bugs or request features.
+  </Card>
+</CardGroup>

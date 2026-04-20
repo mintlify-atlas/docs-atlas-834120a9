@@ -1,0 +1,141 @@
+---
+title: 'Note embeds: transclude content across your notes'
+description: 'Embed full notes, sections, or blocks inline and control display with scope and style modifiers. Resize and align images with simple pipe syntax.'
+keywords: ['embeds', 'transclusion', 'wikilinks', 'note content', 'image sizing', 'block anchors']
+---
+
+Note embeds let you pull content from another note directly into the current one. The embedded content stays in sync — whenever the source note changes, every embed that references it reflects the update automatically in preview.
+
+## Basic embed syntax
+
+Prefix any wikilink with `!` to embed the referenced note:
+
+```markdown
+![[note-name]]
+```
+
+This renders the full content of `note-name` at that position in the preview.
+
+## Embedding a section
+
+Append a heading after `#` to embed just one section:
+
+```markdown
+![[note-name#Section Title]]
+```
+
+Only the content under that heading (up to the next heading of equal or greater level) is shown.
+
+## Embedding a block
+
+Embed a specific paragraph, list item, heading, or blockquote by referencing its block anchor:
+
+```markdown
+![[note-name#^blockid]]
+```
+
+<Tip>
+See the [wikilinks](/features/wikilinks) page for details on adding `^id` block anchor markers to your notes.
+</Tip>
+
+## Scope and style modifiers
+
+Foam supports scope and style modifiers that control what is shown and how it is presented. You can set a default in your settings or override it per embed.
+
+### Scope modifiers
+
+| Modifier | What it includes |
+|----------|-----------------|
+| `full` | The title or heading **and** the content below it |
+| `content` | Everything **except** the title or heading |
+
+```markdown
+full![[my-note]]       # title + content
+content![[my-note]]    # content only, no title
+```
+
+### Style modifiers
+
+| Modifier | How it renders |
+|----------|---------------|
+| `card` | Displays the embed in a bordered container |
+| `inline` | Renders seamlessly as part of the surrounding text |
+
+```markdown
+card![[my-note]]       # bordered container
+inline![[my-note]]     # seamless integration
+```
+
+### Combined modifiers
+
+Combine a scope modifier and a style modifier with a hyphen:
+
+```markdown
+full-card![[my-note]]       # title + content in a bordered container
+content-inline![[my-note]]  # content only, seamlessly integrated
+full-inline![[my-note]]     # title + content, seamlessly integrated
+content-card![[my-note]]    # content only in a bordered container
+```
+
+## Configuration
+
+Set your default embed type in VS Code settings using `foam.preview.embedNoteType`:
+
+```json
+{
+  "foam.preview.embedNoteType": "full-card"
+}
+```
+
+Available values:
+
+- `full-card` (default)
+- `full-inline`
+- `content-card`
+- `content-inline`
+
+Per-embed modifiers override this setting for individual embeds.
+
+## Image sizing
+
+Control the size of embedded images by appending a size value after a `|`:
+
+```markdown
+![[image.png|300]]     # 300 pixels wide
+![[image.png|50%]]     # half the container width
+![[image.png|300x200]] # 300 px wide by 200 px tall
+```
+
+Supported units:
+
+| Unit | Example | Meaning |
+|------|---------|---------|
+| Pixels | `300` or `300px` | Fixed pixel width |
+| Percentage | `50%` | Percentage of the container width |
+| Em | `20em` | Relative to the current font size |
+
+### Alignment
+
+Align an image by adding a second pipe followed by `center`, `left`, or `right`:
+
+```markdown
+![[image.png|300|center]]
+![[image.png|300|left]]
+![[image.png|300|right]]
+```
+
+### Alt text
+
+Add a description for screen readers as a third pipe value:
+
+```markdown
+![[chart.png|400|Monthly sales chart]]
+```
+
+<Note>
+Images only resize in preview mode. The size modifier has no effect in the editor itself.
+</Note>
+
+<Warning>
+Avoid spaces around pipes. Use `|300|` not `| 300 |`. Alignment values must be lowercase: `center`, not `Center`.
+</Warning>

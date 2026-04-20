@@ -1,0 +1,57 @@
+---
+title: "Publish your Foam notes to the web"
+description: "Foam notes are plain markdown files — publish them to GitHub Pages, Netlify, Vercel, Gatsby, or any platform that renders markdown."
+keywords: ["publishing", "static site", "github pages", "netlify", "vercel", "wikilinks", "markdown"]
+---
+
+Foam notes are plain markdown files, which means any tool that converts markdown to HTML can publish them. You own your notes completely — there is no Foam-specific format to escape. Whether you want the simplest possible setup or a fully customized site, you can get your notes online without changing how you write them.
+
+## How publishing works
+
+When Foam readers visit your notes in VS Code, wikilinks like `[[my-note]]` are resolved automatically by the extension. Standard markdown processors used by static site generators don't understand wikilinks, so you need to tell Foam to generate **link reference definitions** — standard markdown link anchors appended to each file.
+
+Enable them in your VS Code workspace settings:
+
+```json
+{
+  "foam.edit.linkReferenceDefinitions": "withExtensions"
+}
+```
+
+With this enabled, Foam appends a block to each note that maps your wikilinks to relative file paths. Any standard markdown processor can follow those links without knowing anything about Foam.
+
+<Note>
+  Use `"withoutExtensions"` if you're publishing with a tool that strips file extensions from URLs (such as GitHub Pages with Jekyll). Use `"withExtensions"` for platforms that serve files directly, like GitHub's file browser.
+</Note>
+
+After enabling the setting, run **Foam: Run Janitor** from the command palette to regenerate definitions across all your notes at once.
+
+## Choose a publishing approach
+
+<CardGroup cols={2}>
+  <Card title="GitHub Pages" icon="github" href="/publishing/github-pages">
+    The simplest path — enable GitHub Pages on your repository and Jekyll builds your site automatically with no extra configuration
+  </Card>
+  <Card title="Netlify, Vercel, Gatsby, and more" icon="globe" href="/publishing/other-platforms">
+    Use Eleventy, Gatsby, or Jekyll on Netlify, Vercel, GitLab Pages, or Azure DevOps Wiki for more control over styling and features
+  </Card>
+</CardGroup>
+
+## Link reference definitions
+
+Foam's wikilink syntax (`[[note-name]]`) is not standard markdown. When you publish your notes, the rendering engine — Jekyll, Eleventy, Gatsby, or any other — won't know how to turn `[[note-name]]` into an HTML link.
+
+Link reference definitions solve this by automatically appending a compatibility block to each file:
+
+```markdown
+Related to [[data-science]] and [[statistics]].
+
+[data-science]: data-science.md 'Data Science'
+[statistics]: statistics.md 'Statistics'
+```
+
+The `[[wikilink]]` syntax still works inside VS Code. The appended block lets standard markdown processors resolve the same links when building your site.
+
+<Tip>
+  See the [publishing to GitHub Pages](/publishing/github-pages) guide for configuration details on link reference definitions.
+</Tip>

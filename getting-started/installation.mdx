@@ -1,0 +1,108 @@
+---
+title: "Install Foam in VS Code"
+description: "Install the Foam extension and its recommended companion extensions in VS Code to get your personal knowledge management environment ready to use."
+keywords: ["foam", "installation", "vs code", "extension", "setup", "markdown all in one", "foam-vscode"]
+---
+
+Foam runs as a VS Code extension, so you need VS Code installed before you can use it. The setup takes about five minutes and involves three steps: install VS Code, install the Foam extension, then add a handful of companion extensions that fill out the editing experience.
+
+<Steps>
+  <Step title="Install Visual Studio Code">
+    Download and install VS Code from [code.visualstudio.com](https://code.visualstudio.com/). It's free and available for Windows, macOS, and Linux.
+
+    <Tabs>
+      <Tab title="Windows">
+        Download the **User Installer** (recommended) or the **System Installer** from the VS Code website. Run the `.exe` and follow the prompts. Accept the option to add VS Code to your PATH — this lets you open folders from the terminal with `code .`.
+      </Tab>
+      <Tab title="macOS">
+        Download the `.dmg`, open it, and drag **Visual Studio Code** to your **Applications** folder. To install the `code` CLI command, open VS Code, press `Cmd+Shift+P`, and run **Shell Command: Install 'code' command in PATH**.
+      </Tab>
+      <Tab title="Linux">
+        Install from your distribution's package manager or download a `.deb` / `.rpm` / `.tar.gz` from the VS Code website. The snap package (`snap install code --classic`) works on Ubuntu and other snap-enabled distros.
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Install the Foam extension">
+    With VS Code open, install the Foam extension from the marketplace.
+
+    1. Press `Ctrl+Shift+X` (Windows/Linux) or `Cmd+Shift+X` (macOS) to open the **Extensions** panel.
+    2. Search for **Foam**.
+    3. Select **Foam** by Foam Team (extension ID: `foam.foam-vscode`).
+    4. Click **Install**.
+    5. Reload VS Code if prompted.
+
+    You can also install directly from the terminal:
+
+    ```bash
+    code --install-extension foam.foam-vscode
+    ```
+
+    <Tip>
+      If you use the foam-template to create your workspace (recommended), VS Code will prompt you to install all recommended extensions automatically when you open the folder. Clicking **Install All** covers this step and the next one at the same time.
+    </Tip>
+  </Step>
+
+  <Step title="Install recommended extensions">
+    Foam focuses on the knowledge graph layer — linking, navigation, and visualization. For a comfortable writing experience, install these companion extensions.
+
+    **Core recommendation**
+
+    | Extension | ID | What it adds |
+    |---|---|---|
+    | Markdown All in One | `yzhang.markdown-all-in-one` | Keyboard shortcuts, table formatting, list editing, and preview enhancements |
+    | Prettier | `esbenp.prettier-vscode` | Consistent formatting for markdown files |
+
+    **Optional but useful**
+
+    | Extension | ID | What it adds |
+    |---|---|---|
+    | Spell Right | `ban.spellright` | Spell checking as you write |
+    | Paste Image | `mushan.vscode-paste-image` | Paste images from clipboard directly into notes |
+    | Todo Tree | `Gruntfuggly.todo-tree` | Collects `TODO` and `FIXME` tags across your workspace |
+    | GitDoc | `vsls-contrib.gitdoc` | Automatic Git commits so your notes are always backed up |
+    | Mermaid Chart | `MermaidChart.vscode-mermaid-chart` | Renders Mermaid diagrams in markdown preview |
+
+    Install any extension by searching its name in the **Extensions** panel or by running:
+
+    ```bash
+    code --install-extension yzhang.markdown-all-in-one
+    ```
+  </Step>
+</Steps>
+
+## Verify the installation
+
+Open any folder in VS Code and create a file ending in `.md`. Type `[[` — you should see Foam's wikilink autocomplete dropdown appear. If it does, Foam is working.
+
+You can also run `Foam: Show Graph` from the command palette (`Ctrl+Shift+P` / `Cmd+Shift+P`) to open the graph visualization panel.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Wikilink autocomplete doesn't appear">
+    Make sure the Foam extension is enabled for the current workspace. Open the **Extensions** panel, search for "Foam", and check that it shows **Enabled** rather than **Disabled**. Foam only activates when a folder is open — it won't work with single loose files.
+  </Accordion>
+  <Accordion title="The extension isn't showing up in search">
+    Try searching by the extension ID `foam.foam-vscode` instead of the name. If the marketplace is unavailable, you can install from the [Foam GitHub releases](https://github.com/foambubble/foam/releases) by downloading the `.vsix` file and running `code --install-extension foam.foam-vscode-x.x.x.vsix`.
+  </Accordion>
+  <Accordion title="Commands like 'Foam: Show Graph' are missing">
+    The Foam commands only appear once a markdown workspace is open. Open a folder (`File > Open Folder`) that contains at least one `.md` file, then check the command palette again.
+  </Accordion>
+  <Accordion title="Need more help?">
+    - Browse [GitHub Issues](https://github.com/foambubble/foam/issues) for known problems
+    - Ask questions in [GitHub Discussions](https://github.com/foambubble/foam/discussions)
+    - Join the [Foam Community Discord](https://foambubble.github.io/join-discord/w)
+  </Accordion>
+</AccordionGroup>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Create your first workspace" icon="folder-open" href="/getting-started/first-workspace">
+    Set up your knowledge base using the foam-template or from scratch
+  </Card>
+  <Card title="Note-taking basics" icon="pencil" href="/getting-started/note-taking-basics">
+    Write your first notes, create wikilinks, and navigate your knowledge base
+  </Card>
+</CardGroup>

@@ -1,0 +1,220 @@
+---
+title: 'Foam commands and keyboard shortcuts reference'
+description: 'Browse every Foam command available in VS Code, learn how to configure create-note and open-resource, and set up custom keybindings for your workflow.'
+keywords: ['commands', 'keybindings', 'keyboard shortcuts', 'create-note', 'open-resource', 'wikilink', 'command palette']
+---
+
+Foam registers its commands with VS Code so you can run them from the command palette, bind them to keyboard shortcuts, or invoke them from other extensions. Open the palette with `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS) and type **Foam** to see every available command.
+
+## All Foam commands
+
+| Command ID | Title |
+|------------|-------|
+| `foam-vscode.create-note` | Foam: Create New Note |
+| `foam-vscode.create-note-from-template` | Foam: Create New Note From Template |
+| `foam-vscode.create-note-from-default-template` | Foam: Create New Note (from default template) |
+| `foam-vscode.create-new-template` | Foam: Create New Template |
+| `foam-vscode.open-daily-note` | Foam: Open Today's Note |
+| `foam-vscode.open-daily-note-for-date` | Foam: Open Daily Note |
+| `foam-vscode.open-random-note` | Foam: Open Random Note |
+| `foam-vscode.open-resource` | Foam: Open Resource |
+| `foam-vscode.show-graph` | Foam: Show Graph |
+| `foam-vscode.update-graph` | Foam: Update Graph |
+| `foam-vscode.show-similar-notes` | Foam: Show Similar Notes |
+| `foam-vscode.build-embeddings` | Foam: Build Embeddings Index |
+| `foam-vscode.convert-wikilink-to-mdlink` | Foam: Convert Wikilink to Markdown Link |
+| `foam-vscode.convert-mdlink-to-wikilink` | Foam: Convert Markdown Link to Wikilink |
+| `foam-vscode.copy-without-brackets` | Foam: Copy To Clipboard Without Brackets |
+| `foam-vscode.search-tag` | Foam: Search Tag |
+| `foam-vscode.rename-tag` | Foam: Rename Tag |
+| `foam-vscode.update-wikilink-definitions` | Foam: Update Wikilink Definitions |
+| `foam-vscode.janitor` | Foam: Run Janitor (Experimental) |
+| `foam-vscode.set-log-level` | Foam: Set Log Level |
+| `foam-vscode.clear-cache` | Foam: Clear Cache |
+| `foam-vscode.show-whats-new` | Foam: Show What's New |
+
+## `foam-vscode.create-note`
+
+The `create-note` command creates a new note. On its own it opens a prompt for a title; with arguments it becomes a powerful automation tool for custom note-creation workflows.
+
+### Arguments
+
+<ParamField path="notePath" type="string">
+  Path of the note to create. Relative paths are resolved against the workspace root.
+</ParamField>
+
+<ParamField path="templatePath" type="string">
+  Path of the Foam template to use. Relative paths are resolved against the workspace root. When both `text` and `templatePath` are provided, the template takes precedence.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Title of the note. Sets the `FOAM_TITLE` variable used inside templates.
+</ParamField>
+
+<ParamField path="text" type="string">
+  Raw text content for the note. Ignored when `templatePath` is also set.
+</ParamField>
+
+<ParamField path="variables" type="object">
+  A key-value map of additional variables to inject into the text or template.
+</ParamField>
+
+<ParamField path="date" type="string">
+  Date used to resolve `FOAM_DATE_*` variables, in `YYYY-MM-DD` format.
+</ParamField>
+
+<ParamField path="onFileExists" type="'overwrite' | 'open' | 'ask' | 'cancel'">
+  What to do if the target file already exists. Defaults to `ask`.
+</ParamField>
+
+### Examples
+
+<Tabs>
+  <Tab title="Note with text">
+    Create a note at a fixed path with inline text. If the note already exists, prompt for a new name:
+
+    ```json
+    {
+      "key": "alt+f",
+      "command": "foam-vscode.create-note",
+      "args": {
+        "text": "test note ${FOAM_DATE_YEAR}",
+        "notePath": "test note.md",
+        "onFileExists": "ask"
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Note from template">
+    Create a note from the `weekly-note.md` template. If the note already exists, open it instead of prompting:
+
+    ```json
+    {
+      "key": "alt+g",
+      "command": "foam-vscode.create-note",
+      "args": {
+        "templatePath": ".foam/templates/weekly-note.md",
+        "onFileExists": "open"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## `foam-vscode.open-resource`
+
+The `open-resource` command opens a resource identified by URI or by a filter applied to workspace resources.
+
+- If the filter matches **one** resource, it opens immediately.
+- If the filter matches **more than one**, a quick-pick menu lets you choose.
+
+### Filter options
+
+<ParamField path="tag" type="string">
+  Include resources that have the given tag, e.g. `"#research"`.
+</ParamField>
+
+<ParamField path="type" type="string">
+  Include resources of the given type, e.g. `"daily-note"`.
+</ParamField>
+
+<ParamField path="path" type="string">
+  Include resources whose path matches this regex, e.g. `"^/projects/"`.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Include resources whose title matches this regex, e.g. `"Weekly Note*"`.
+</ParamField>
+
+<ParamField path="expression" type="string">
+  A JavaScript expression evaluated against each resource, e.g. `"resource.type === 'weekly-note'"`.
+</ParamField>
+
+<ParamField path="and" type="array">
+  Include a resource only if it matches **all** sub-filters.
+</ParamField>
+
+<ParamField path="or" type="array">
+  Include a resource if it matches **any** sub-filter.
+</ParamField>
+
+<ParamField path="not" type="object">
+  Invert the result of the nested filter.
+</ParamField>
+
+### Example
+
+Open any note whose title starts with "Weekly Note":
+
+```json
+{
+  "key": "alt+w",
+  "command": "foam-vscode.open-resource",
+  "args": {
+    "filter": {
+      "title": "Weekly Note*"
+    }
+  }
+}
+```
+
+## Link conversion commands
+
+Foam can convert between wikilink and markdown link formats at the cursor position.
+
+### `foam-vscode.convert-wikilink-to-mdlink`
+
+Converts the wikilink under the cursor to a markdown link with a relative path.
+
+```
+[[my-note]]  →  [My Note](../path/to/my-note.md)
+```
+
+### `foam-vscode.convert-mdlink-to-wikilink`
+
+Converts the markdown link under the cursor to a wikilink.
+
+```
+[My Note](../path/to/my-note.md)  →  [[my-note]]
+```
+
+**To use either command:**
+
+<Steps>
+  <Step title="Position your cursor">
+    Click inside a wikilink or markdown link.
+  </Step>
+  <Step title="Open the command palette">
+    Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on macOS).
+  </Step>
+  <Step title="Run the conversion">
+    Type **Foam: Convert** and select the desired command.
+  </Step>
+</Steps>
+
+## Setting up custom keybindings
+
+You can bind any Foam command to a keyboard shortcut through VS Code's keybindings file.
+
+<Steps>
+  <Step title="Open keybindings">
+    Press `Ctrl+Shift+P` and run **Preferences: Open Keyboard Shortcuts (JSON)**.
+  </Step>
+  <Step title="Add your binding">
+    Append an entry to the JSON array:
+
+    ```json
+    {
+      "key": "alt+d",
+      "command": "foam-vscode.open-daily-note"
+    }
+    ```
+  </Step>
+  <Step title="Save the file">
+    VS Code applies the binding immediately on save.
+  </Step>
+</Steps>
+
+<Tip>
+Use the `args` property on any binding to pass arguments directly to the command, enabling purpose-built shortcuts for specific note templates, paths, or filters.
+</Tip>

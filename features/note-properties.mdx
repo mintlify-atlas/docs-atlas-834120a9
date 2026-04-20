@@ -1,0 +1,77 @@
+---
+title: 'Note properties: YAML front matter for your notes'
+description: "Add YAML front matter to set a note's title, type, tags, and aliases. Special properties drive graph styling and link autocompletion."
+keywords: ['front matter', 'YAML', 'note properties', 'title', 'type', 'tags', 'alias', 'metadata']
+---
+
+Every Foam note can carry metadata in a YAML block called **front matter**. Front matter sits at the very top of the file, fenced by triple dashes. Foam reads these properties to control graph styling, link autocompletion, and more. You can also add any custom key-value pair you like.
+
+## Adding front matter
+
+Place the `---` delimiters at the absolute top of the file — nothing should come before them:
+
+```yaml
+---
+title: "My Note Title"
+type: "daily-note"
+tags: daily, planning
+alias: my-note, today
+---
+
+Note content starts here.
+```
+
+<Warning>
+If the `---` block is not at the very top of the file, Foam will not recognise it as front matter.
+</Warning>
+
+## Special properties
+
+Foam gives the following properties specific meaning:
+
+| Property | Effect |
+|----------|--------|
+| `title` | Sets the display name of the note in the graph and in link autocompletion, independent of the filename or the first heading. |
+| `type` | Styles the note differently in the graph view. The default type is `note` when this property is omitted. |
+| `tags` | Attaches tags to the note. Tags added here appear alongside inline `#tags` in the tags panel. |
+| `alias` | Adds one or more aliases. Aliases appear as suggestions when you type a wikilink, so you can reach the note by more than one name. |
+
+Example using all four:
+
+```yaml
+---
+title: "Weekly Review — 2025 W22"
+type: "weekly-note"
+tags: weekly, review, planning
+alias: week-22, w22-2025
+---
+```
+
+### How `type` affects the graph
+
+The **Graph View** can use `type` to colour-code or visually distinguish note categories. For example, you might use `daily-note`, `weekly-note`, `project`, or `reference` as types and configure different colours for each in the graph settings.
+
+### How `alias` affects link autocompletion
+
+When you type `[[` to create a wikilink, Foam suggests both the filename and any aliases defined in front matter. This means you can link to a note using a shorter or more natural name without renaming the file.
+
+## Custom properties
+
+You are not limited to the four special properties above. Add any YAML key you need:
+
+```yaml
+---
+title: "Experiment Log"
+type: "lab-note"
+status: "in-progress"
+author: "alice"
+priority: 1
+reviewed: false
+---
+```
+
+Custom properties are accessible in [Foam Queries](/features/foam-queries) through the `properties` field, letting you filter and display notes based on your own metadata.
+
+## Template metadata
+
+Foam templates support additional front-matter properties that control how new notes are created. See the [templates](/features/templates) page for details on `foam_template` metadata.

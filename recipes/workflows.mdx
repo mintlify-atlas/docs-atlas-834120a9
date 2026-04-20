@@ -1,0 +1,419 @@
+---
+title: "Foam workflows: journaling, research, and more"
+description: "Common Foam workflows including daily journaling, Zettelkasten research, Git syncing, real-time collaboration, diagrams, mobile notes, and web clipping."
+keywords: ["foam workflows", "journaling", "zettelkasten", "git sync", "diagrams", "mobile notes", "web clipper", "collaboration"]
+---
+
+Foam is flexible enough to support a wide range of note-taking and knowledge management workflows. This page covers the most common ones — from a simple daily journaling habit to a full Zettelkasten research system. Each workflow is self-contained; pick the ones that fit how you think and work.
+
+<AccordionGroup>
+
+  <Accordion title="Daily journaling">
+
+Daily notes in Foam give you a quick way to capture thoughts, tasks, and reflections without deciding where to file them. Each entry lives in its own dated file and can link to other notes in your workspace.
+
+### Set up daily notes
+
+Foam creates a daily note for today's date when you run the **Foam: Open Daily Note** command (`Alt+D` by default). Configure the date format and storage location in your workspace settings:
+
+```json
+"foam.openDailyNote.fileNameFormat": "YYYY-MM-DD",
+"foam.openDailyNote.directory": "journal",
+"foam.openDailyNote.fileExtension": "md"
+```
+
+### Use a template
+
+Create a template file at `.foam/templates/daily-note.md` to give each entry a consistent structure:
+
+```markdown
+---
+date: $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE
+---
+
+# $FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE
+
+## Today's focus
+
+## Notes
+
+## Links
+```
+
+<Steps>
+  <Step title="Open today's note">
+    Press `Alt+D` (or run **Foam: Open Daily Note** from the command palette) to create or open today's entry.
+  </Step>
+  <Step title="Capture quickly, link later">
+    Write freely. Use `[[` to create a wikilink to an existing note whenever a topic comes up. Foam autocompletes note names as you type.
+  </Step>
+  <Step title="Review and connect">
+    At the end of the day or week, open the graph view (**Foam: Show Graph**) to see which topics you've been returning to. Use those patterns to create or expand permanent notes.
+  </Step>
+</Steps>
+
+<Tip>
+  Keep a `journal/` folder separate from your main notes folder to avoid cluttering your graph with daily entries. You can still link between them freely.
+</Tip>
+
+  </Accordion>
+
+  <Accordion title="Research note-taking (Zettelkasten method)">
+
+The Zettelkasten method treats each note as an atomic idea with a unique identifier and explicit links to related notes. Foam's wikilinks, backlinks, and graph view make it a natural fit for this approach.
+
+### Core principles
+
+- Write one idea per note, in your own words.
+- Link notes to each other explicitly with `[[wikilinks]]` rather than relying on folders.
+- Use the graph view to explore clusters of connected ideas.
+- Create "index" or "map of content" notes that link to groups of related atomic notes.
+
+### Workflow
+
+<Steps>
+  <Step title="Capture a fleeting note">
+    When you encounter an interesting idea, create a quick note. Don't worry about quality — just get the thought down. You can use a daily note as a temporary holding place.
+  </Step>
+  <Step title="Write a permanent note">
+    Rewrite the idea in your own words in a new note. Keep it focused: one idea, fully expressed. Title it with a phrase that describes the idea, not where you read it.
+  </Step>
+  <Step title="Link it to existing notes">
+    Type `[[` and look for notes the new idea connects to. Add links in both directions by mentioning related notes — Foam tracks backlinks automatically, so you don't need to update the other note.
+  </Step>
+  <Step title="Review your graph">
+    Open the graph view to see where the new note sits in your knowledge base. Densely connected nodes are your most developed ideas; isolated nodes may need more connections or can be deleted.
+  </Step>
+  <Step title="Create index notes">
+    When a cluster of notes grows large, create a "map of content" note that links to all the notes in the cluster. This gives you a navigable entry point into a topic.
+  </Step>
+</Steps>
+
+<Note>
+  Foam's backlinks panel (visible in the VS Code sidebar) shows every note that links to your current note. This is the key mechanism that lets you navigate a Zettelkasten without a rigid folder hierarchy.
+</Note>
+
+  </Accordion>
+
+  <Accordion title="Writing long-form content">
+
+Foam works well as a writing environment for essays, documentation, and longer pieces. The graph view helps you see how your ideas connect before you assemble them into a final document, and VS Code's full editing capabilities are available throughout.
+
+### Workflow
+
+<Steps>
+  <Step title="Collect source notes">
+    As you research, create short notes for each idea, quote, or reference. Link them to each other as connections become clear.
+  </Step>
+  <Step title="Build an outline note">
+    Create a note for your piece and use it as an outline. Link to your source notes using wikilinks: `- [[argument-about-x]]`. This lets you navigate your raw material while drafting.
+  </Step>
+  <Step title="Draft in the outline note">
+    Expand the outline note into full prose. Use Foam's embed feature (`![[note-name]]`) to pull content from other notes directly into the preview.
+  </Step>
+  <Step title="Export when done">
+    To export to PDF, install [vscode-pandoc](https://marketplace.visualstudio.com/items?itemName=chrischinchilla.vscode-pandoc) and [Pandoc](https://pandoc.org/installing.html), then press `Ctrl+K`, `P` and choose **pdf**. See the [export to PDF](#export-to-pdf) section below for full setup instructions.
+  </Step>
+</Steps>
+
+<Tip>
+  Use VS Code's **Zen Mode** (`Ctrl+K Z`) to hide all panels and focus on writing. Foam features still work while Zen Mode is active.
+</Tip>
+
+  </Accordion>
+
+  <Accordion title="Automatic Git syncing" id="automatic-git-syncing">
+
+The [GitDoc](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc) extension automatically commits and pushes your notes to a Git repository every time you save a file. This gives you continuous backup, a full history of every change, and sync across devices without manual commits.
+
+### Required extensions
+
+- [GitDoc](https://marketplace.visualstudio.com/items?itemName=vsls-contrib.gitdoc)
+
+### Setup
+
+<Steps>
+  <Step title="Initialize a Git repository">
+    If your Foam workspace is not already a Git repository, open a terminal in VS Code and run:
+
+    ```bash
+    git init
+    git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
+    ```
+  </Step>
+  <Step title="Install GitDoc">
+    Open the Extensions panel (`Ctrl+Shift+X`), search for **GitDoc**, and install it.
+  </Step>
+  <Step title="Enable auto-commit">
+    Open the command palette (`Ctrl+Shift+P`) and run **GitDoc: Enable**. GitDoc will now commit and push every time you save a file.
+  </Step>
+  <Step title="Configure commit frequency (optional)">
+    By default, GitDoc commits on every save. To change the auto-commit delay, add this to your workspace `settings.json`:
+
+    ```json
+    "gitdoc.autoCommitDelay": 30000
+    ```
+
+    The value is in milliseconds — `30000` means one commit every 30 seconds of inactivity.
+  </Step>
+</Steps>
+
+<Note>
+  GitDoc creates many small commits. To squash them into meaningful commits later, use VS Code's built-in source control view or run `git rebase -i` in the terminal.
+</Note>
+
+  </Accordion>
+
+  <Accordion title="Real-time collaboration" id="real-time-collaboration">
+
+VS Code Live Share lets you and collaborators edit the same Foam workspace simultaneously in real time, with each person working in their own VS Code instance. No special Foam configuration is needed — Live Share works with any VS Code workspace.
+
+### Required extensions
+
+- [Live Share](https://marketplace.visualstudio.com/items?itemName=MS-vsliveshare.vsliveshare)
+
+### Setup
+
+<Steps>
+  <Step title="Install Live Share">
+    Open the Extensions panel (`Ctrl+Shift+X`), search for **Live Share**, and install it. Sign in with a GitHub or Microsoft account when prompted.
+  </Step>
+  <Step title="Start a collaboration session">
+    Click the **Live Share** button in the VS Code status bar (bottom left), or run **Live Share: Start Collaboration Session** from the command palette. VS Code copies an invite link to your clipboard.
+  </Step>
+  <Step title="Share the link">
+    Send the invite link to your collaborators. They can join the session in their own VS Code instance by clicking the link or running **Live Share: Join Collaboration Session** and pasting the link.
+  </Step>
+  <Step title="Collaborate">
+    All participants can edit notes, follow each other's cursors, and use the terminal if you choose to share it. Wikilinks and Foam features work for all participants.
+  </Step>
+</Steps>
+
+<Tip>
+  Combine Live Share with a shared Git repository so all collaborators can push changes and retain a full history after the session ends.
+</Tip>
+
+  </Accordion>
+
+  <Accordion title="Adding diagrams" id="adding-diagrams">
+
+Foam supports two approaches for embedding diagrams directly in your markdown notes: Mermaid for text-defined diagrams, and Draw.io for more complex visual diagrams.
+
+### Mermaid diagrams
+
+[Mermaid](https://mermaid.js.org/) lets you write diagrams as code in fenced code blocks. VS Code renders them in the markdown preview with the right extension installed.
+
+**Required extension:** [Mermaid Chart](https://marketplace.visualstudio.com/items?itemName=MermaidChart.vscode-mermaid-chart)
+
+Write a Mermaid diagram using a fenced code block with the `mermaid` language tag:
+
+````markdown
+```mermaid
+flowchart LR
+    A[Idea] --> B{Is it linked?}
+    B -->|Yes| C[Part of the graph]
+    B -->|No| D[Orphan note]
+```
+````
+
+Mermaid supports flowcharts, sequence diagrams, Gantt charts, entity-relationship diagrams, and more. See the [Mermaid documentation](https://mermaid.js.org/intro/) for the full syntax.
+
+### Draw.io diagrams
+
+[Draw.io](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) lets you create and edit visual diagrams without leaving VS Code. Diagrams are saved as `.drawio.svg` or `.drawio.png` files, which you embed in notes like regular images.
+
+<Steps>
+  <Step title="Install the Draw.io extension">
+    Open the Extensions panel (`Ctrl+Shift+X`), search for **Draw.io Integration**, and install it.
+  </Step>
+  <Step title="Create a diagram file">
+    Create a new file with the `.drawio.svg` or `.drawio.png` extension (e.g., `my-diagram.drawio.svg`). VS Code opens the Draw.io editor automatically.
+  </Step>
+  <Step title="Draw and save">
+    Create your diagram in the Draw.io editor and save the file (`Ctrl+S`).
+  </Step>
+  <Step title="Embed in a note">
+    Reference the diagram file in your markdown note as you would any image:
+
+    ```markdown
+    ![My diagram](./my-diagram.drawio.svg)
+    ```
+
+    The diagram renders in the VS Code markdown preview and in published Foam sites — no separate export step needed.
+  </Step>
+</Steps>
+
+  </Accordion>
+
+  <Accordion title="Taking notes from mobile" id="taking-notes-from-mobile">
+
+Foam does not have a native mobile app, but two third-party solutions work well for editing your Foam notes on a phone or tablet.
+
+### GitJournal
+
+[GitJournal](https://gitjournal.io/) is an open-source mobile app for iOS and Android that syncs with a GitHub repository. It supports markdown, wikilinks, and backlinks, making it the closest mobile equivalent to the Foam desktop experience.
+
+**Pros:**
+- Open source and actively maintained
+- Syncs directly to your Foam GitHub repo
+- Supports wikilinks and backlinks
+- Supports journal mode, todo lists, and free writing
+
+**Cons:**
+- Doesn't generate link reference definitions (run **Foam: Run Janitor** after syncing to fix these)
+- Less polished than native note apps on some devices
+- Paid plan required for some features
+
+<Steps>
+  <Step title="Push your Foam workspace to GitHub">
+    If you haven't already, initialize a Git repository in your notes folder and push it to GitHub.
+  </Step>
+  <Step title="Install GitJournal">
+    Download GitJournal from the [App Store](https://apps.apple.com/app/gitjournal/id1466519634) or [Google Play](https://play.google.com/store/apps/details?id=io.gitjournal.gitjournal).
+  </Step>
+  <Step title="Connect to your repository">
+    Open GitJournal, tap **Add Repository**, and connect it to your Foam GitHub repository. GitJournal will clone the repo to your device.
+  </Step>
+  <Step title="Take notes">
+    Create and edit notes in GitJournal. Changes sync back to GitHub automatically. Pull the latest changes in VS Code when you return to your desktop.
+  </Step>
+</Steps>
+
+### GitHub Codespaces
+
+[GitHub Codespaces](https://github.com/features/codespaces) runs a full VS Code environment in the browser, which means you get the complete Foam experience — including all extensions — on any device with a web browser.
+
+**Pros:**
+- Full VS Code with all Foam features
+- No setup required if your repo is already on GitHub
+
+**Cons:**
+- Requires a browser (not a native app experience)
+- Codespaces usage is billed after the free monthly allowance
+
+<Steps>
+  <Step title="Open your repo in Codespaces">
+    Go to your Foam repository on GitHub, click the **Code** button, select the **Codespaces** tab, and click **Create codespace on main**.
+  </Step>
+  <Step title="Install Foam in the Codespace">
+    When VS Code opens in the browser, install the Foam extension from the Extensions panel. Your notes are already available in the editor.
+  </Step>
+  <Step title="Commit and push when done">
+    Use VS Code's source control panel to commit and push your changes back to the repository.
+  </Step>
+</Steps>
+
+  </Accordion>
+
+  <Accordion title="Web clipping" id="web-clipping">
+
+Web clipping converts web pages to markdown so you can store them as notes in your Foam workspace, reference them with wikilinks, and connect them to your existing knowledge graph.
+
+### Option 1: Web Clipper VS Code extension
+
+The [Web Clipper](https://marketplace.visualstudio.com/items?itemName=jsartelle.web-clipper) VS Code extension takes a URL and converts the page to markdown using the [Mercury Parser](https://github.com/postlight/mercury-parser). This is useful when you want to clip a page without leaving VS Code.
+
+<Steps>
+  <Step title="Install the extension">
+    Search for **Web Clipper** (`jsartelle.web-clipper`) in the Extensions panel and install it.
+  </Step>
+  <Step title="Clip a page">
+    Open the command palette (`Ctrl+Shift+P`), run **Web Clipper: Clip URL**, and paste the URL of the page you want to save. The extension creates a new markdown file with the page content.
+  </Step>
+  <Step title="Link it to your notes">
+    Add wikilinks from the clipped note to related notes in your workspace, or link to it from an index or daily note.
+  </Step>
+</Steps>
+
+### Option 2: MarkDownload browser extension
+
+[MarkDownload](https://github.com/deathau/markdownload) is a Firefox and Chrome extension that clips the current page to a markdown file and downloads it. You then move the file into your Foam workspace manually.
+
+### Option 3: Clipper.website
+
+[Clipper.website](https://clipper.website/) is a browser extension for Firefox, Chrome, and Edge that saves pages directly to a GitHub repository as markdown files. This lets you clip pages from your browser and have them appear in your Foam workspace without any manual file management, as long as your workspace is backed by a GitHub repo.
+
+<Tip>
+  After clipping, run **Foam: Run Janitor** to ensure link reference definitions are up to date across your workspace.
+</Tip>
+
+  </Accordion>
+
+  <Accordion title="Searching your notes">
+
+Foam stores notes as plain text files, which means VS Code's built-in search is all you need to find anything in your workspace.
+
+### Find a note by name
+
+Press `Ctrl+P` (macOS: `Cmd+P`) and start typing a note name. VS Code shows matching files as you type — select one to open it.
+
+### Search note contents
+
+Press `Ctrl+Shift+F` (macOS: `Cmd+Shift+F`) to open the global search panel. Type any word or phrase to find all notes that contain it. Results show the matching line in context.
+
+### Filter by tag
+
+Open the **Tag Explorer** in the Foam sidebar to browse notes by tag. Click a tag to see all notes that use it.
+
+### Search tips
+
+- Use `"quoted phrases"` in the search box to find exact multi-word matches.
+- Use the **files to include** filter in the search panel to scope results to a specific folder (e.g., `journal/`).
+- Use the **files to exclude** filter to skip folders you don't want in results (e.g., `.foam/`).
+
+</Accordion>
+
+  <Accordion title="Exporting notes to PDF">
+
+Foam notes can be exported to PDF using Pandoc and the `vscode-pandoc` extension. This is useful for sharing notes with people who don't use Foam or VS Code.
+
+### Required tools
+
+- **[vscode-pandoc](https://marketplace.visualstudio.com/items?itemName=chrischinchilla.vscode-pandoc)** VS Code extension
+- **[Pandoc](https://pandoc.org/installing.html)** — universal document converter
+- A LaTeX distribution: [TeXLive](https://www.tug.org/texlive/) (Linux), [MacTeX](https://www.tug.org/mactex/) (macOS), or [MikTeX](https://miktex.org/) (Windows)
+
+### Setup
+
+<Steps>
+  <Step title="Install Pandoc and LaTeX">
+    Download and install Pandoc from [pandoc.org](https://pandoc.org/installing.html) and a LaTeX distribution for your OS. Verify the installation:
+
+    ```bash
+    pandoc --version
+    ```
+
+    Test that Pandoc can produce PDFs:
+
+    ```bash
+    echo "It is working" > test.md
+    pandoc test.md -o test.pdf
+    ```
+  </Step>
+  <Step title="Create the .pandoc folder">
+    In your workspace, create a folder named `.pandoc`. Note the full absolute path (referred to as `$WORKSPACE/.pandoc` below).
+  </Step>
+  <Step title="Download the Foam LaTeX template">
+    Download [`foam.latex`](https://raw.githubusercontent.com/Hegghammer/foam-templates/main/foam.latex) from [Hegghammer/foam-templates](https://github.com/Hegghammer/foam-templates) and place it in `$WORKSPACE/.pandoc`.
+  </Step>
+  <Step title="Configure vscode-pandoc">
+    Open your `settings.json` (user or workspace) and add:
+
+    ```json
+    "pandoc.pdfOptString": "--from=markdown+wikilinks_title_after_pipe --resource-path $WORKSPACE/.pandoc --template foam --listings"
+    ```
+
+    Replace `$WORKSPACE/.pandoc` with the real absolute path to your `.pandoc` folder.
+  </Step>
+  <Step title="Export a note">
+    Open the note you want to export in VS Code. Press `Ctrl+K`, then `P`. Select **pdf** from the menu and press `Enter`. Pandoc generates the PDF in the same directory as your note.
+  </Step>
+</Steps>
+
+<Note>
+  If you include an `author` field in your note's frontmatter, it appears in the PDF header. Remove `--listings` from the `pandoc.pdfOptString` setting to disable syntax highlighting in code blocks.
+</Note>
+
+  </Accordion>
+
+</AccordionGroup>

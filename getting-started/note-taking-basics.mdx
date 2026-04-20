@@ -1,0 +1,177 @@
+---
+title: "Note-taking basics in Foam"
+description: "Create notes, write markdown, connect ideas with wikilinks, and navigate your knowledge base using keyboard shortcuts and Foam's built-in commands."
+keywords: ["foam", "note-taking", "markdown", "wikilinks", "keyboard shortcuts", "navigation", "create notes"]
+---
+
+Foam notes are plain markdown files. If you already know markdown, you can start writing immediately — Foam layers knowledge graph features on top of the format you already use. If markdown is new to you, the syntax is minimal and you'll pick up the essentials in a few minutes.
+
+## Creating notes
+
+There are several ways to create a new note:
+
+**From the command palette** — Press `Ctrl+Shift+P` / `Cmd+Shift+P`, type `Foam: Create New Note`, and press Enter. Foam creates the file and opens it for editing.
+
+**From a wikilink** — Type `[[note-name]]` anywhere in a note. If that note doesn't exist yet, the link is shown as a placeholder. Click it (or press `Ctrl+Enter` on the link) to create the note immediately.
+
+**From a template** — Run `Foam: Create New Note from Template` to choose a template from your `.foam/templates/` folder. This is useful for structured notes like meeting records or book summaries.
+
+**As a daily note** — Press `Alt+D` to open today's daily note. If it doesn't exist, Foam creates it using the `daily-note.md` template.
+
+## Markdown essentials
+
+Foam notes use standard markdown. Here are the elements you'll use most:
+
+```markdown
+# Heading 1
+
+## Heading 2
+
+### Heading 3
+
+**Bold text** and _italic text_
+
+- Unordered list item
+- Another item
+  - Nested item
+
+1. Ordered list item
+2. Second item
+
+[Link text](https://example.com)
+
+![Alt text for image](./images/screenshot.png)
+
+`inline code`
+```
+
+For tables, use pipe-separated columns:
+
+```markdown
+| Column A | Column B |
+| -------- | -------- |
+| Value 1  | Value 2  |
+```
+
+<Tip>
+  The **Markdown All in One** extension adds `Cmd+B` / `Ctrl+B` for bold and `Cmd+I` / `Ctrl+I` for italic, making text formatting fast without leaving the keyboard.
+</Tip>
+
+## Wikilinks
+
+Wikilinks are the core feature that turns a folder of notes into a knowledge graph. Wrap a note name in double brackets to create a link:
+
+```markdown
+I'm exploring [[machine-learning]] and how it relates to [[statistics]].
+```
+
+When you type `[[`, Foam shows a dropdown of existing notes. Select one to insert a link, or type a new name and press Enter to create a placeholder for a future note. Foam tracks placeholders and shows them in the **Placeholders** panel in the sidebar.
+
+**Link to a specific heading:**
+
+```markdown
+See [[project-management#risk-assessment]] for the relevant section.
+```
+
+**Link with a display alias:**
+
+```markdown
+According to [[einstein-albert|Einstein]], energy and mass are equivalent.
+```
+
+**Embed a note or section inline:**
+
+```markdown
+![[meeting-notes#action-items]]
+```
+
+This transclude the "action items" section from `meeting-notes.md` directly into the current note.
+
+<Note>
+  You don't need to worry about broken links. Foam treats references to non-existent notes as placeholders — they appear in a different color in the editor and are listed in the **Placeholders** panel. Create the note whenever you're ready.
+</Note>
+
+## Navigating between notes
+
+Once your notes are linked, moving between them is fast:
+
+- **`Ctrl+Click`** (Windows/Linux) or **`Cmd+Click`** (macOS) on any wikilink to open the linked note
+- **`F12`** (Go to Definition) on a wikilink to jump to the note
+- **`Shift+F12`** (Peek References) to see all notes that link to the current one without leaving your current file
+- **`Alt+Left`** to go back to the previous file after following a link
+
+To jump to any note by name, press `Ctrl+P` / `Cmd+P` and start typing the filename. VS Code's quick-open searches across all files in your workspace.
+
+## Keyboard shortcuts
+
+These shortcuts work across Foam and VS Code for efficient note-taking:
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+Shift+P` / `Cmd+Shift+P` | Open command palette |
+| `Ctrl+P` / `Cmd+P` | Quick-open a file by name |
+| `Ctrl+N` / `Cmd+N` | New file |
+| `Ctrl+S` / `Cmd+S` | Save file |
+| `Alt+D` | Open today's daily note |
+| `Alt+H` | Open a specific day's daily note |
+| `Ctrl+K V` / `Cmd+K V` | Open markdown preview to the side |
+| `Alt+C` | Toggle a task list checkbox (requires Markdown All in One) |
+| `Ctrl+B` / `Cmd+B` | Bold selection (requires Markdown All in One) |
+| `Ctrl+I` / `Cmd+I` | Italic selection (requires Markdown All in One) |
+| `Ctrl+Shift+F` / `Cmd+Shift+F` | Search across the whole workspace |
+| `F2` | Rename a file (Foam updates all links automatically) |
+
+## Recommended VS Code settings for Foam
+
+Add these to your `.vscode/settings.json` to tune the editor for note-taking:
+
+```json
+{
+  "editor.wordWrap": "on",
+  "editor.lineNumbers": "off",
+  "editor.renderLineHighlight": "none",
+  "files.defaultLanguage": "markdown",
+  "editor.fontFamily": "Georgia, 'Times New Roman', serif",
+  "editor.fontSize": 16,
+  "editor.lineHeight": 28
+}
+```
+
+`editor.wordWrap` is particularly important — without it, long sentences scroll horizontally instead of wrapping, which is uncomfortable for prose writing.
+
+## Staying organized
+
+A few practices that keep a Foam workspace navigable as it grows:
+
+**One idea per note** — Keep notes focused on a single concept. If a note covers multiple unrelated topics, split it. Smaller, focused notes link better and are easier to find later.
+
+**Link generously** — When you mention a concept that has (or could have) its own note, wrap it in `[[]]`. Even if the note doesn't exist yet, the placeholder keeps the idea visible.
+
+**Use tags for cross-cutting themes** — Add `#productivity` or `#work/projects` anywhere in a note to tag it. Tags appear in the **Tag Explorer** panel and let you find notes that belong to multiple categories without duplicating them.
+
+**Add YAML front matter for metadata** — At the top of any note, you can add structured metadata:
+
+```markdown
+---
+title: The Feynman Technique
+tags: [learning, productivity]
+created: 2025-04-20
+---
+```
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Deep dive into all wikilink syntax: sections, aliases, embeds, and diagnostics
+  </Card>
+  <Card title="Graph visualization" icon="diagram-project" href="/features/graph-visualization">
+    Open the graph view to explore how your notes connect
+  </Card>
+  <Card title="Daily notes" icon="calendar" href="/features/daily-notes">
+    Build a journaling habit with automatic daily note creation
+  </Card>
+  <Card title="Templates" icon="file-lines" href="/features/templates">
+    Create reusable note structures for consistent note-taking
+  </Card>
+</CardGroup>

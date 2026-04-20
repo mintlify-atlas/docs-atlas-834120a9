@@ -1,0 +1,117 @@
+---
+title: "Foam architecture: how the codebase is organized"
+description: "Understand Foam's core abstractions — FoamWorkspace, FoamGraph, ResourceProvider — the feature registration pattern, and the graph webview component."
+keywords: ["architecture", "FoamWorkspace", "FoamGraph", "ResourceProvider", "DataStore", "core", "features", "webview", "Lit"]
+---
+
+Foam is built as a VS Code extension with a strict separation between platform-agnostic business logic and VS Code-specific code. Understanding this split is the most important thing to know before touching the codebase.
+
+## Core abstractions
+
+All of Foam's fundamental logic lives in `packages/foam-vscode/src/core/`. Nothing in this directory may import `vscode` or depend on files outside of `core/`. This makes the business logic portable and independently unit-testable.
+
+### FoamWorkspace
+
+**FoamWorkspace** is the central registry that holds every resource (notes, attachments) Foam knows about.
+
+- Internally uses a **reversed trie** for efficient resource lookup by identifier.
+- Emits events when the workspace changes: `onDidAdd`, `onDidUpdate`, `onDidDelete`.
+- Resolves short-form wikilink identifiers to full resource paths.
+
+### FoamGraph
+
+**FoamGraph** maintains the relationship graph between resources.
+
+- Tracks both **links** (outgoing) and **backlinks** (incoming) for every resource.
+- Updates in real time as the workspace changes.
+- Represents broken wikilinks as **placeholder resources** so the graph remains complete even when targets are missing.
+
+### ResourceProvider pattern
+
+Resource providers are the pluggable layer that knows how to read a specific file type and turn it into a Foam resource.
+
+| Provider | Handles |
+|----------|---------|
+| `MarkdownProvider` | `.md` files |
+| `AttachmentProvider` | All other file types |
+
+New file types can be supported by implementing the `ResourceProvider` interface.
+
+### DataStore interface
+
+**DataStore** abstracts file system access so that core logic does not couple to any particular I/O layer.
+
+- Provides platform-agnostic file read/write/watch operations with configurable filtering.
+- Supports both local file systems and remote environments.
+
+## Feature integration pattern
+
+VS Code-specific features live in `packages/foam-vscode/src/features/`. Each feature is a function registered with the extension host:
+
+```typescript
+(context: ExtensionContext, foamPromise: Promise<Foam>) => void
+```
+
+This signature lets features:
+
+- Register VS Code commands, providers, and event handlers.
+- Access the `Foam` workspace object once it is fully initialized.
+- Extend the built-in markdown preview via `markdown-it` plugins.
+
+Features are collected in `src/features/index.ts` and activated as a group when the extension starts.
+
+<Note>
+  Services in `src/services/` sit between `core/` and `features/`. They may have a VS Code dependency but should keep it to a minimum.
+</Note>
+
+## The `@foam/graph` web component
+
+The graph visualization is a **standalone Yarn workspace** and publishable web component built with [Lit](https://lit.dev/). It lives at `packages/foam-vscode/webview-ui/graph/` and can be embedded outside of VS Code.
+
+### Key files
+
+| Path | Purpose |
+|------|---------|
+| `webview-ui/graph/src/` | All TypeScript source for the component |
+| `webview-ui/graph/src/protocol.ts` | Message contract between the extension host and the webview |
+| `static/dataviz/` | **Build output** — do not edit directly |
+
+The extension host communicates with the webview exclusively through the types defined in `protocol.ts`. The extension imports these types via the `@foam/graph/protocol` path alias.
+
+### Build commands
+
+Run these from the repository root or from `packages/foam-vscode/`:
+
+```bash
+yarn workspace @foam/graph build           # Build ESM library + VS Code bundle
+yarn workspace @foam/graph build:vscode    # VS Code bundle only
+yarn workspace @foam/graph build:lib       # Publishable ESM bundle only
+yarn workspace @foam/graph watch           # Watch mode for webview development
+yarn workspace @foam/graph test            # Run webview tests (Vitest + happy-dom)
+```
+
+### Libraries used by the webview
+
+| Library | Purpose |
+|---------|---------|
+| [Lit](https://lit.dev/) | Web component framework |
+| [force-graph](https://github.com/vasturiano/force-graph) | Force-directed graph rendering |
+| d3-force, d3-scale, d3-color | Physics simulation and color mapping |
+
+## Key libraries
+
+| Library | Used in | Purpose |
+|---------|---------|---------|
+| [remark](https://github.com/remarkjs/remark) | `core/` | Markdown parsing |
+| [lru-cache](https://github.com/isaacs/node-lru-cache) | `core/` | Resource caching |
+| [lodash](https://lodash.com/) | Throughout | General utilities |
+| [Vitest](https://vitest.dev/) | Tests | Unit test runner |
+| [esbuild](https://esbuild.github.io/) | Build | Bundler for both Node.js and web targets |
+
+## Important constraints
+
+<Warning>
+  Code in `packages/foam-vscode/src/core/` **must not** import `vscode` or depend on files outside `core/`. Violations break portability and make unit testing much harder. Always verify imports when making changes to core files.
+</Warning>
+
+The extension ships two separate build targets — one for Node.js and one for the browser — both produced by esbuild. Keep this dual-target requirement in mind when adding new dependencies to the extension.

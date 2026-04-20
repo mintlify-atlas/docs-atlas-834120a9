@@ -1,0 +1,59 @@
+---
+title: "Introduction to Foam"
+description: "Foam is a free, open-source personal knowledge management tool built on VS Code and markdown files — for anyone who wants to think in connections."
+keywords: ["foam", "introduction", "personal knowledge management", "zettelkasten", "second brain", "vs code", "markdown"]
+---
+
+Foam is a personal knowledge management system that lives entirely inside Visual Studio Code. You write notes in plain markdown, connect them with `[[wikilinks]]`, and Foam builds an interactive graph from those connections — helping you discover relationships between ideas you might never have noticed on your own. Everything is stored as ordinary files on your computer, so you own your data completely.
+
+## What Foam is built for
+
+Whether you want to build a [Second Brain](https://www.buildingasecondbrain.com/), maintain a [Zettelkasten](https://zettelkasten.de/posts/overview/), write a book, or simply keep better research notes, Foam supports the same underlying practice: capture ideas atomically, link them liberally, and let structure emerge from the connections.
+
+Foam is inspired by [Roam Research](https://roamresearch.com/) but built entirely on open tools. There is no proprietary format, no subscription, and no lock-in. Your notes are `.md` files that work in any text editor.
+
+## How Foam differs from other tools
+
+Most note-taking apps store your data in a proprietary database or cloud service. Foam takes the opposite approach:
+
+- **File-based** — every note is a plain markdown file you can read and edit anywhere
+- **Open source** — free forever under the MIT license, with an active contributor community
+- **VS Code-native** — built on top of an editor millions of developers already use daily, so you get a mature ecosystem of extensions, Git integration, and keyboard-driven workflows for free
+- **No sync lock-in** — back up with Git, Dropbox, iCloud, or any method you already use
+
+## Key capabilities
+
+Foam adds a layer of knowledge graph tooling on top of VS Code's markdown editing:
+
+- **Wikilinks** — type `[[` to link notes with autocomplete; Foam tracks connections and flags broken links
+- **Graph visualization** — run `Foam: Show Graph` to see your notes as an interactive network
+- **Backlinks panel** — see every note that references the one you're currently reading
+- **Tags and Tag Explorer** — organize with flat or hierarchical tags like `#work/projects/website`
+- **Daily notes** — open today's journal entry instantly with `Alt+D`
+- **Templates** — define reusable note structures to keep similar notes consistent
+- **Note embeds** — transclude a section from another note with `![[note#section]]`
+
+## Start with the foam-template
+
+The fastest way to get a working Foam workspace is to generate a repository from the official template on GitHub. It comes pre-configured with VS Code settings, recommended extensions, and a sample folder structure so you can start writing immediately.
+
+<Note>
+  The foam-template repository is at [github.com/foambubble/foam-template](https://github.com/foambubble/foam-template/generate). You'll need a GitHub account to use it. Set the repository to **Private** if you want to keep your notes to yourself.
+</Note>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Install Foam in VS Code" icon="download" href="/getting-started/installation">
+    Install the Foam extension and the recommended companion extensions
+  </Card>
+  <Card title="Create your first workspace" icon="folder-open" href="/getting-started/first-workspace">
+    Set up a workspace using the foam-template or from scratch
+  </Card>
+  <Card title="Note-taking basics" icon="pencil" href="/getting-started/note-taking-basics">
+    Learn how to create notes, use wikilinks, and navigate your knowledge base
+  </Card>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Deep dive into how Foam's linking system works
+  </Card>
+</CardGroup>

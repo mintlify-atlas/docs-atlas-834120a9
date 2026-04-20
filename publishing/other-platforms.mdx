@@ -1,0 +1,319 @@
+---
+title: "Publish Foam notes to Netlify, Vercel, and more"
+description: "Use Eleventy, Gatsby, or Jekyll to publish your Foam workspace to Netlify, Vercel, GitLab Pages, or Azure DevOps Wiki with automatic deploys."
+keywords: ["netlify", "vercel", "gatsby", "gitlab pages", "azure devops wiki", "eleventy", "publishing", "static site"]
+---
+
+Because Foam notes are plain markdown, you're not limited to GitHub Pages. Any static site generator that handles markdown works, and any hosting platform that can deploy a static site can serve your notes. This page covers the most popular community-tested options.
+
+<Note>
+  All platforms in this guide require link reference definitions to be enabled so that wikilinks resolve correctly. Set `"foam.edit.linkReferenceDefinitions": "withExtensions"` (or `"withoutExtensions"` for URL-rewriting platforms) in your VS Code workspace settings, then run **Foam: Run Janitor** to update all notes. See the [publishing overview](/publishing/overview) for details on link reference definitions.
+</Note>
+
+## Platforms
+
+<AccordionGroup>
+  <Accordion title="Netlify with Eleventy">
+    [Eleventy](https://www.11ty.dev/) is a simple static site generator, and [Netlify](https://www.netlify.com/) deploys it automatically from your GitHub repository on every push.
+
+    Use the community [foam-eleventy-template](https://github.com/juanfrank77/foam-eleventy-template) to get started quickly. It gives you:
+
+    - Control over which notes are published and which stay private
+    - Full customisation of site styles
+
+    <Steps>
+      <Step title="Generate a repository from the template">
+        Go to [foam-eleventy-template](https://github.com/juanfrank77/foam-eleventy-template) on GitHub and click **Use this template** to create a new repository. Copy your existing Foam notes into the repository.
+      </Step>
+      <Step title="Import into Netlify">
+        Log in to Netlify and click **Add new site** > **Import an existing project**. Connect your GitHub account and select the repository you just created.
+      </Step>
+      <Step title="Deploy">
+        Netlify detects the Eleventy configuration automatically and deploys your site. From this point, pushing changes to the main branch on GitHub triggers a new deploy — Netlify handles everything else and provides a URL where your notes are published.
+      </Step>
+    </Steps>
+  </Accordion>
+
+  <Accordion title="Vercel with Jekyll">
+    [Vercel](https://vercel.com/) can host the same Jekyll-based Foam workspace used for GitHub Pages, but with more control over plugins and configuration (including KaTeX math rendering).
+
+    <Steps>
+      <Step title="Generate a Foam workspace">
+        Create a new repository from the [foam-template](https://github.com/foambubble/foam-template/generate) on GitHub.
+      </Step>
+      <Step title="Add a _config.yml">
+        Create `_config.yml` in the root of your workspace with your site settings and the plugins you want Jekyll to use:
+
+        ```yaml
+        title: Foam
+        plugins:
+          - jekyll-default-layout
+          - jekyll-relative-links
+          - jekyll-readme-index
+          - jekyll-titles-from-headings
+          - jekyll-optional-front-matter
+        theme: jekyll-theme-primer
+        repository: your-username/your-repo
+        permalink: pretty
+        ```
+      </Step>
+      <Step title="Add a Gemfile">
+        Create `Gemfile` in the root directory to declare your Ruby dependencies:
+
+        ```ruby
+        source "https://rubygems.org"
+        gem "jekyll"
+        gem "kramdown-parser-gfm"
+        gem "jekyll-theme-primer"
+        gem "jekyll-optional-front-matter"
+        gem "jekyll-default-layout"
+        gem "jekyll-relative-links"
+        gem "jekyll-readme-index"
+        gem "jekyll-titles-from-headings"
+        ```
+      </Step>
+      <Step title="Commit and import to Vercel">
+        Commit both files to GitHub. Then go to [Vercel](https://vercel.com/), click **Add New Project**, and import your GitHub repository. Vercel detects the Jekyll framework automatically. Click **Deploy**.
+      </Step>
+    </Steps>
+
+    Vercel publishes your site to `your-project.vercel.app`. You can also configure a custom domain in the Vercel dashboard. Every push to the main branch triggers a new deployment automatically.
+
+    <Tip>
+      Deploying on Vercel lets you use plugins that GitHub Pages doesn't allow, such as `jekyll-katex` for rendering LaTeX math equations.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Gatsby">
+    The Gatsby ecosystem has several community templates designed for Foam workspaces, with graph visualisation and wiki-style navigation.
+
+    **foam-gatsby-template**
+
+    Use [foam-gatsby-template](https://github.com/mathieudutour/foam-gatsby-template) to generate a site from your notes. It comes pre-configured with GitHub Actions for automatic deployment to GitHub Pages on push.
+
+    To deploy to Vercel instead:
+
+    <Steps>
+      <Step title="Build locally">
+        ```bash
+        cd _layouts
+        npm run build
+        ```
+      </Step>
+      <Step title="Commit the build output">
+        Remove `public` from your `.gitignore`, then commit and push the `_layouts/public` folder to GitHub.
+      </Step>
+      <Step title="Import to Vercel">
+        Import your project in Vercel. When prompted for the root directory, select `_layouts/public`. Name your project and click **Deploy**.
+      </Step>
+    </Steps>
+
+    **foam-template-gatsby-kb**
+
+    [foam-template-gatsby-kb](https://github.com/hikerpig/foam-template-gatsby-kb) is an alternative Gatsby template that can be hosted on Vercel or Netlify.
+
+    **foam-template-gatsby-theme-primer-wiki**
+
+    [foam-template-gatsby-theme-primer-wiki](https://github.com/theowenyoung/foam-template-gatsby-theme-primer-wiki) uses the Primer Wiki theme and can be deployed to GitHub Pages, Vercel, or Netlify. See the [live demo](https://demo-wiki.owenyoung.com/) to preview the default style.
+  </Accordion>
+
+  <Accordion title="GitLab Pages">
+    GitLab Pages lets you host your Foam workspace directly from a GitLab repository. Private repositories keep your notes private while still serving a published site.
+
+    You can use either Gatsby or Jekyll as the build tool.
+
+    **Publishing with Gatsby**
+
+    <Steps>
+      <Step title="Set up the repository">
+        Generate a workspace from the [foam-template](https://github.com/foambubble/foam-template), then change the remote to a GitLab repository (or copy the files into a new GitLab repo).
+      </Step>
+      <Step title="Add a Gatsby config">
+        Create `gatsby-config.js` in the root. Replace `$REPO_NAME` and `$USER_NAME` with your GitLab values:
+
+        ```js
+        const path = require("path");
+        const pathPrefix = `/$REPO_NAME`;
+
+        const siteMetadata = {
+          title: "A title",
+          shortName: "A short name",
+          description: "",
+          siteUrl: "https://$USER_NAME.gitlab.io",
+        };
+
+        module.exports = {
+          siteMetadata,
+          pathPrefix,
+          plugins: [
+            "gatsby-plugin-sharp",
+            {
+              resolve: "gatsby-theme-primer-wiki",
+              options: {
+                nav: [
+                  { title: "GitLab", url: "https://gitlab.com/$USER_NAME/" },
+                ],
+                editUrl:
+                  "https://gitlab.com/$USER_NAME/$REPO_NAME/tree/main/",
+              },
+            },
+            {
+              resolve: "gatsby-source-filesystem",
+              options: {
+                name: "content",
+                path: `${__dirname}`,
+                ignore: [`**/\.*/**/*`],
+              },
+            },
+          ],
+        };
+        ```
+      </Step>
+      <Step title="Add a package.json">
+        Create `package.json` to define the build scripts and dependencies:
+
+        ```json
+        {
+          "private": true,
+          "name": "wiki",
+          "version": "1.0.0",
+          "scripts": {
+            "develop": "gatsby develop -H 0.0.0.0",
+            "build": "gatsby build",
+            "serve": "gatsby serve"
+          },
+          "dependencies": {
+            "gatsby": "^3.12.0",
+            "gatsby-plugin-manifest": "^3.12.0",
+            "gatsby-plugin-sitemap": "^5.4.0",
+            "gatsby-source-filesystem": "^3.12.0",
+            "gatsby-theme-primer-wiki": "^1.14.5",
+            "react": "^17.0.2",
+            "react-dom": "^17.0.2"
+          }
+        }
+        ```
+      </Step>
+      <Step title="Add a GitLab CI file">
+        Create `.gitlab-ci.yml` to configure automatic deployment on push:
+
+        ```yaml
+        image: node:latest
+
+        stages:
+          - deploy
+
+        pages:
+          stage: deploy
+          cache:
+            paths:
+              - node_modules/
+              - .cache/
+              - public/
+          script:
+            - yarn install
+            - ./node_modules/.bin/gatsby build --prefix-paths
+          artifacts:
+            paths:
+              - public
+          rules:
+            - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+        ```
+      </Step>
+    </Steps>
+
+    **Publishing with Jekyll**
+
+    If you prefer Jekyll, add a `_config.yaml` at the root:
+
+    ```yaml
+    title: My Foam Project
+    baseurl: ""
+    url: "/"
+    theme: jekyll-theme-minimal
+    plugins:
+      - jekyll-optional-front-matter
+    optional_front_matter:
+      remove_originals: true
+    defaults:
+      - scope:
+          path: ""
+        values:
+          layout: "default"
+    ```
+
+    Add a `Gemfile`:
+
+    ```ruby
+    source "https://rubygems.org"
+
+    gem "jekyll"
+    gem "jekyll-theme-minimal"
+    gem "jekyll-optional-front-matter"
+    ```
+
+    Then, in GitLab, go to **CI/CD** > **Pipelines** and click **Set up CI/CD**. Select **Jekyll** as the template and commit. GitLab will build and publish your site on every push to the main branch.
+
+    <Warning>
+      If your `.md` files aren't converting to HTML, make sure `gem "jekyll-optional-front-matter"` is in your `Gemfile`. GitLab doesn't install this plugin automatically the way GitHub Pages does.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Azure DevOps Wiki">
+    Azure DevOps can publish a repository as a wiki, giving you a searchable, navigable documentation site inside your Azure DevOps project. This works for both the SaaS version and on-premise Azure DevOps Server.
+
+    <Steps>
+      <Step title="Set up a Foam workspace in Azure DevOps">
+        Generate a workspace from the [foam-template](https://github.com/foambubble/foam-template), then import the repository into Azure DevOps via **Repos** > **Import a Repository**. Alternatively, copy the files into a new Azure DevOps git repository.
+      </Step>
+      <Step title="Define the wiki home page">
+        Create a file named `.order` in the root of your workspace. The first line should be the filename (without the `.md` extension) of the note you want as the wiki home page:
+
+        ```text
+        readme
+        ```
+      </Step>
+      <Step title="Push to Azure DevOps">
+        Commit the `.order` file and push the repository to your Azure DevOps remote.
+      </Step>
+      <Step title="Publish the repository as a wiki">
+        In Azure DevOps, go to **Overview** > **Wiki**. If no wiki exists yet, choose **Publish code as wiki**. Select your repository, the branch (usually `main` or `master`), the root folder (`/`), and a wiki name, then click **Publish**.
+      </Step>
+    </Steps>
+
+    The wiki displays a table of contents panel on the left with all directories and pages. Page titles come from filenames. To reorder pages within a directory, add filenames (without `.md`) to a `.order` file in that directory — the first entry in each `.order` file becomes the section's landing page.
+
+    **Pushing to both GitHub and Azure DevOps**
+
+    If you maintain a GitHub copy of your notes alongside the Azure DevOps wiki, you can push to both remotes simultaneously:
+
+    <Steps>
+      <Step title="Rename the existing remote">
+        ```bash
+        git remote rename origin github
+        ```
+      </Step>
+      <Step title="Add the Azure DevOps remote">
+        ```bash
+        git remote add azure https://<YOUR_ID>@dev.azure.com/<YOUR_ID>/project/_git/repo
+        ```
+      </Step>
+      <Step title="Configure a combined origin">
+        Run `git config -e` and add an `origin` remote that pushes to both URLs:
+
+        ```bash
+        [remote "origin"]
+          url = git@github.com:username/repo.git
+          url = https://<YOUR_ID>@dev.azure.com/<YOUR_ID>/project/_git/repo
+        ```
+      </Step>
+      <Step title="Push to both">
+        ```bash
+        git push origin main
+        ```
+
+        To push to only one remote, use `git push github main` or `git push azure main`.
+      </Step>
+    </Steps>
+  </Accordion>
+</AccordionGroup>

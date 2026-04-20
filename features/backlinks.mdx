@@ -1,0 +1,92 @@
+---
+title: "Backlinks: discover connections across your notes"
+description: "Automatically surface every note that links to the one you're reading, revealing unexpected relationships and the most-connected hub concepts."
+keywords: ["backlinks", "connections", "forward links", "knowledge discovery", "connections panel", "bidirectional links"]
+---
+
+Backlinks automatically show you which notes reference the one you're currently reading. While you create forward links intentionally with `[[wikilinks]]`, backlinks are discovered by Foam — giving you a second view of your knowledge graph without any extra work.
+
+## What backlinks are
+
+When note A contains a wikilink to note B, note B gains a backlink from note A. You didn't have to do anything in note B to make this happen.
+
+**Forward links** (what you write):
+
+```markdown
+# Machine learning
+
+I'm studying [[neural-networks]] and [[deep-learning]] concepts.
+```
+
+**Backlinks** (what Foam discovers):
+
+When you open the `neural-networks` note, Foam shows you that `machine-learning` links to it — even though you never added anything to `neural-networks` to record that relationship.
+
+This bidirectional linking creates a richer knowledge network than traditional hierarchical folders, where relationships only flow one direction (parent → child).
+
+## Connections panel
+
+The **Connections** panel shows both backlinks and forward links for the note you're currently editing. It updates as you navigate between notes.
+
+<Steps>
+  <Step title="Open the command palette">
+    Press `Ctrl+Shift+P` (or `Cmd+Shift+P` on Mac).
+  </Step>
+  <Step title="Focus the panel">
+    Type `connections` and select **Explorer: Focus on Connections**.
+  </Step>
+  <Step title="Filter the view">
+    Use the filter buttons at the top of the panel to show only backlinks, only forward links, or all connections at once.
+  </Step>
+</Steps>
+
+<Tip>
+  Pin the Connections panel next to the Explorer sidebar so it's always visible as you navigate your notes.
+</Tip>
+
+## Forward links vs. backlinks
+
+Both directions of a connection are useful for different purposes:
+
+| | Forward links | Backlinks |
+|---|---|---|
+| **Direction** | Links this note creates | Links pointing to this note |
+| **Created by** | You, intentionally | Foam, automatically |
+| **Useful for** | Following your train of thought | Discovering who references this idea |
+
+Viewing both directions together — what a note links to and what links back to it — gives you the full context of how any idea sits within your knowledge base.
+
+## Using backlinks for knowledge discovery
+
+### Finding unexpected connections
+
+Backlinks often reveal relationships you didn't consciously create. Reviewing a note on "Productivity" might surface backlinks from a cooking recipe (time management for meal prep), a fitness routine (efficient workout planning), and a work project (team productivity strategies). These cross-domain connections can spark new insights.
+
+### Identifying hub concepts
+
+Notes with many backlinks are often central to your thinking. Look for:
+
+- **Hub concepts** — notes that connect many different topics
+- **Frequently referenced** resources, definitions, or frameworks
+- **Bridge topics** — ideas that span multiple domains in your workspace
+
+A note with a large number of backlinks is a strong signal that it captures something important and worth developing further.
+
+### Building context around ideas
+
+Backlinks show how you've applied the same concept across different areas — the evolution of your thinking about a topic over time, or different perspectives you've encountered on the same idea from different projects or time periods.
+
+<CardGroup cols={2}>
+  <Card title="Wikilinks" icon="link" href="/features/wikilinks">
+    Learn how to create the forward links that become backlinks.
+  </Card>
+  <Card title="Graph visualization" icon="share-nodes" href="/features/graph-visualization">
+    See all connections — forward and backward — in a visual network.
+  </Card>
+  <Card title="Tags" icon="tag" href="/features/tags">
+    Use tags as an alternative categorization method alongside backlinks.
+  </Card>
+  <Card title="Daily notes" icon="calendar" href="/features/daily-notes">
+    Build a note-taking habit that generates rich backlink connections over time.
+  </Card>
+</CardGroup>

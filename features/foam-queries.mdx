@@ -1,0 +1,203 @@
+---
+title: 'Foam Queries: dynamic note lists in your markdown'
+description: 'Embed live-updating note lists and tables in your markdown using foam-query blocks. Filter by tag, path, or links — or write JavaScript for full control.'
+keywords: ['foam-query', 'dynamic lists', 'note filtering', 'queries', 'foam-query-js', 'tags', 'backlinks']
+---
+
+Foam Queries let you embed dynamic, auto-updating lists and tables of notes directly inside the Markdown preview. Write a `foam-query` code block with your criteria and Foam renders the matching notes — results refresh whenever your workspace changes.
+
+For embedding the static content of a single note rather than a list of notes, see [note embeds](/features/embeds).
+
+## Basic query
+
+Add a `foam-query` fenced code block and specify your options using YAML:
+
+````markdown
+```foam-query
+filter: "#research"
+sort: title ASC
+limit: 10
+```
+````
+
+This renders a linked list of up to 10 notes tagged `#research`, sorted alphabetically. Omit `filter` to include every note in the workspace:
+
+````markdown
+```foam-query
+format: count
+```
+````
+
+## Query options
+
+| Option | Description |
+|--------|-------------|
+| `filter` | Which notes to include. See [Filters](#filters) below. |
+| `select` | Fields to display. Defaults to `title` and `path`. |
+| `sort` | Sort expression, e.g. `title ASC` or `backlink-count DESC`. Include the sort field in `select` when using `format: table`. |
+| `limit` | Show only the first `n` matches. |
+| `offset` | Skip the first `n` matches. |
+| `format` | Output as `list`, `table`, or `count`. Foam uses `table` automatically when more than one field is selected. |
+
+## Filters
+
+### Simple filters
+
+Use these shorthand strings for the most common cases:
+
+| Syntax | Matches |
+|--------|---------|
+| `"#tag"` | Notes with that tag |
+| `"[[note-id]]"` | Notes linked to or from that note |
+| `"/regex/"` | Notes whose path matches the regular expression |
+| `"*"` | All notes |
+
+```markdown
+```foam-query
+filter: "[[project-alpha]]"
+```
+```
+
+### Structured filters
+
+Use a YAML mapping when you need logical operators or multiple criteria:
+
+````markdown
+```foam-query
+filter:
+  and:
+    - tag: "#research"
+    - not:
+        path: "^/archive/"
+select: [title, tags, backlink-count]
+sort: title ASC
+```
+````
+
+Supported filter keys:
+
+| Key | Description |
+|-----|-------------|
+| `tag` | Notes that have this tag, e.g. `tag: "#research"` |
+| `type` | Notes of this type, e.g. `type: "daily-note"` |
+| `path` | Notes whose path matches this regex, e.g. `path: "^/projects/"` |
+| `title` | Notes whose title matches this regex |
+| `links_to` | Notes that link **to** the given note identifier |
+| `links_from` | Notes that are linked **from** the given note identifier |
+| `expression` | A JavaScript expression evaluated against each note (trusted workspaces only), e.g. `"resource.tags.length > 2"` |
+| `and` | Include a note only if it matches **all** sub-filters |
+| `or` | Include a note if it matches **any** sub-filter |
+| `not` | Invert the result of the nested filter |
+
+### Referencing the current note with `$current`
+
+Use `"$current"` in `links_to` or `links_from` to query relative to the note that contains the query block:
+
+````markdown
+```foam-query
+filter:
+  links_to: "$current"
+```
+````
+
+This renders all notes that link back to the current note — an inline backlinks list.
+
+## Available fields
+
+These fields can be used in `select` and `sort`:
+
+| Field | Description |
+|-------|-------------|
+| `title` | Note title |
+| `path` | File path in the workspace |
+| `type` | Note type (from front matter) |
+| `tags` | All tags on the note |
+| `aliases` | Aliases defined in front matter |
+| `sections` | Headings in the note |
+| `blocks` | Block anchors in the note |
+| `properties` | All front-matter properties |
+| `backlink-count` | Number of notes that link to this note |
+| `outlink-count` | Number of notes this note links to |
+
+Example table query:
+
+````markdown
+```foam-query
+filter: "#research"
+select: [title, tags, backlink-count]
+sort: backlink-count DESC
+format: table
+```
+````
+
+## Count queries
+
+Use `format: count` when you only need the number of matching notes:
+
+````markdown
+```foam-query
+filter:
+  path: "^/projects/"
+format: count
+```
+````
+
+## JavaScript queries
+
+Use a `foam-query-js` block when YAML isn't expressive enough. JavaScript queries require a **trusted workspace**.
+
+````markdown
+```foam-query-js
+const recentResearch = foam.pages('#research')
+  .sortBy('title')
+  .limit(5)
+  .format('list');
+
+render('Recent research notes:');
+render(recentResearch);
+```
+````
+
+### The `foam` API
+
+`foam.pages(filter?)` returns a query builder. Pass a filter string or object, or omit it to include all notes.
+
+`foam.current` is the URI of the note containing the query block. It is `null` if no document is active in the editor.
+
+````markdown
+```foam-query-js
+// All notes that link to this note
+render(foam.pages({ links_to: foam.current }).sortBy('title'));
+```
+````
+
+````markdown
+```foam-query-js
+// All notes this note links to
+render(foam.pages({ links_from: foam.current }).sortBy('title'));
+```
+````
+
+### Builder methods
+
+| Method | Description |
+|--------|-------------|
+| `where(fn)` | Keep only notes where `fn(note)` returns `true`, e.g. `.where(n => n.tags.includes('draft'))` |
+| `sortBy(field, direction?)` | Sort by field. Direction is `'asc'` (default) or `'desc'` |
+| `limit(n)` | Return at most `n` results |
+| `offset(n)` | Skip the first `n` results |
+| `select(fields)` | Project to the given fields |
+| `format(fmt)` | Set output format: `'list'`, `'table'`, or `'count'` |
+| `toArray()` | Return results as a plain array for use in custom logic |
+
+Call `render(...)` to display output in the preview. You can pass a query builder directly or a plain string.
+
+## Trust and limitations
+
+<Warning>
+`foam-query-js` blocks and `expression` filters only run in a **trusted workspace**. Foam will not execute JavaScript in untrusted workspaces.
+</Warning>
+
+- Query results render in the Markdown preview, not in the editor itself.
+- Each result links back to the matching note.
+- Results update automatically as your workspace changes.
